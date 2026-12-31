@@ -1,2040 +1,466 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Babu Reddy NR - Full Stack Developer</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link rel="icon" href="B_1016_BR_Logo.jpg" type="image/x-icon"> <!-- Add this line -->
-    <style>
-        /* Add this line */
-        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
-  :root {
- /* Dark mode variables */
- --primary-color: #FF6500;
-    --secondary-color: #1E3E62;
-    --accent-color: #0B192C;
-    --text-color: #ffffff;
-    --dark-bg: #000000;
-    --light-bg: #1E3E62;
-
-    /* Light mode variables */
-    --light-primary-color: #FF6500;
-    --light-secondary-color: #1E3E62;
-    --light-accent-color: #f5ebe5;
-    --light-text-color: #333333;
-    --light-dark-bg: #e8e7e4;
-}
-
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-html {
-    scroll-behavior: smooth;
-    font-size: 16px;
-}
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    line-height: 1.6;
-    color: var(--text-color); /* Text color */
-    background-color: var(--dark-bg); /* Background color for dark mode */
-    transition: background-color 0.3s, color 0.3s;
-}
-  /* Form status message styling */
-  #my-form-status {
-            margin-top: 1.5rem;
-            padding: 1rem;
-            border-radius: 8px;
-            text-align: center;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            opacity: 0;
-            max-height: 0;
-            overflow: hidden;
-        }
-        
-        #my-form-status.visible {
-            opacity: 1;
-            max-height: 200px;
-            margin-bottom: 1.5rem;
-        }
-        
-        .success-message {
-            background-color: rgba(72, 187, 120, 0.2);
-            color: #276749;
-            border-left: 4px solid #48bb78;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-        }
-        
-        .error-message {
-            background-color: rgba(245, 101, 101, 0.2);
-            color: #c53030;
-            border-left: 4px solid #f56565;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-        }
-        
-        /* Loading spinner styles */
-        .spinner {
-            display: inline-block;
-            width: 1.5rem;
-            height: 1.5rem;
-            border: 3px solid rgba(0, 0, 0, 0.1);
-            border-radius: 50%;
-            border-top-color: #007bff;
-            animation: spin 1s ease-in-out infinite;
-            margin-right: 0.5rem;
-            vertical-align: middle;
-        }
-        
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-        
-        .hidden {
-            display: none;
-        }
-        
-        /* CAPTCHA styling */
-        .captcha-container {
-            margin-bottom: 1.5rem;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            padding: 1rem;
-            background-color: #f9f9f9;
-        }
-        
-        .captcha-box {
-            display: flex;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-        
-        .captcha-text {
-            font-family: 'Courier New', monospace;
-            font-size: 1.5rem;
-            font-weight: bold;
-            letter-spacing: 0.5rem;
-            background: linear-gradient(45deg, #f3f3f3, #e9e9e9);
-            padding: 0.5rem 1rem;
-            border-radius: 4px;
-            user-select: none;
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-            position: relative;
-            overflow: hidden;
-            flex-grow: 1;
-            text-align: center;
-        }
-        
-        .captcha-text::before {
-            content: "";
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
-            background: repeating-linear-gradient(
-                45deg,
-                transparent,
-                transparent 10px,
-                rgba(0, 0, 0, 0.05) 10px,
-                rgba(0, 0, 0, 0.05) 20px
-            );
-            z-index: 0;
-        }
-        
-        .captcha-text span {
-            position: relative;
-            z-index: 1;
-            display: inline-block;
-            transform: skewX(var(--skew)) translateY(var(--trans));
-        }
-        
-        .refresh-captcha {
-            background: #f0f0f0;
-            border: none;
-            border-radius: 4px;
-            padding: 0.5rem;
-            margin-left: 0.5rem;
-            cursor: pointer;
-            transition: background 0.3s ease;
-        }
-        
-        .refresh-captcha:hover {
-            background: #e0e0e0;
-        }
-        
-        #captcha-input {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 1rem;
-        }
-        
-        /* Confirmation animation */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        .animate-message {
-            animation: fadeInUp 0.5s ease forwards;
-        }
-        
-        /* Success checkmark animation */
-        .checkmark-circle {
-            width: 60px;
-            height: 60px;
-            position: relative;
-            display: inline-block;
-            vertical-align: top;
-            margin-right: 20px;
-        }
-        
-        .checkmark-circle .background {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: #48bb78;
-            position: absolute;
-        }
-        
-        .checkmark-circle .checkmark {
-            border-radius: 5px;
-        }
-        
-        .checkmark-circle .checkmark.draw:after {
-            animation-delay: 0.3s;
-            animation-duration: 0.8s;
-            animation-timing-function: ease;
-            animation-name: checkmark;
-            transform: scaleX(-1) rotate(135deg);
-            animation-fill-mode: forwards;
-        }
-        
-        .checkmark-circle .checkmark:after {
-            opacity: 0;
-            height: 30px;
-            width: 15px;
-            transform-origin: left top;
-            border-right: 4px solid white;
-            border-top: 4px solid white;
-            border-radius: 2px !important;
-            content: '';
-            left: 14px;
-            top: 30px;
-            position: absolute;
-        }
-        
-        @keyframes checkmark {
-            0% {
-                height: 0;
-                width: 0;
-                opacity: 1;
-            }
-            20% {
-                height: 0;
-                width: 15px;
-                opacity: 1;
-            }
-            40% {
-                height: 30px;
-                width: 15px;
-                opacity: 1;
-            }
-            100% {
-                height: 30px;
-                width: 15px;
-                opacity: 1;
-            }
-        }
-/* Home Section Styling */
-.home {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    background: linear-gradient(
-        rgba(0, 0, 0, 0.6),
-        rgba(11, 25, 44, 0.7)
-    ), url('https://cdn.pixabay.com/photo/2017/08/05/12/58/computer-2583383_1280.jpg');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    padding: 80px 20px 20px;
-    position: relative;
-}
-
-
-
-.home::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    backdrop-filter: blur(0.5px);
-    -webkit-backdrop-filter: blur(0.5px);
-    z-index: 1;
-}
-
-.home-container {
-    position: relative;
-    z-index: 2;
-    max-width: 1400px;
-    margin: 0 auto;
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 2rem;
-}
-
-.home-content {
-    flex: 1 1 300px;
-    max-width: 600px;
-}
-
-.home-content h1 {
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    margin-bottom: 1rem;
-    background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-.profile-img {
-    width: min(300px, 80vw);
-    height: min(300px, 80vw);
-    border-radius: 50%;
-    border: 5px solid var(--primary-color);
-    box-shadow: 0 0 20px rgba(255, 101, 0, 0.5);
-}
-
-/* Button Styling */
-.btn {
-    display: inline-block;
-    padding: clamp(0.8rem, 2vw, 1rem) clamp(1.5rem, 3vw, 2rem);
-    background-color: var(--primary-color);
-    color: var(--text-color);
-    text-decoration: none;
-    border-radius: 5px;
-    transition: all 0.3s;
-    font-weight: 500;
-    border: 2px solid transparent;
-    margin-right: 1rem;
-    margin-top: 1rem;
-    font-size: clamp(0.9rem, 1.5vw, 1rem);
-}
-
-.btn:hover {
-    background-color: transparent;
-    color: var(--primary-color);
-    border-color: var(--primary-color);
-}
-
-/* Section Styling */
-section {
-    padding: clamp(3rem, 8vw, 5rem) clamp(20px, 5%, 50px);
-}
-
-.section-container {
-    max-width: 1400px;
-    margin: 0 auto;
-}
-
-.section-title {
-    font-size: clamp(2rem, 4vw, 2.5rem);
-    margin-bottom: clamp(2rem, 5vw, 3rem);
-    text-align: center;
-    color: var(--primary-color);
-}
-
-  /* Enhanced Skill Card Colors - Dark Mode Friendly */
-.skill-card {
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(5px);
-    transition: all 0.3s ease;
-}
-
-.skill-card:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-}
-
-.skill-card[data-skill="html5"] {
-    background: linear-gradient(145deg, rgba(227, 79, 38, 0.15), rgba(227, 79, 38, 0.05));
-}
-.skill-card[data-skill="html5"] .skill-icon {
-    color: #E34F26;
-    text-shadow: 0 0 10px rgba(227, 79, 38, 0.5);
-}
-
-.skill-card[data-skill="css3"] {
-    background: linear-gradient(145deg, rgba(21, 114, 182, 0.15), rgba(21, 114, 182, 0.05));
-}
-.skill-card[data-skill="css3"] .skill-icon {
-    color: #1572B6;
-    text-shadow: 0 0 10px rgba(21, 114, 182, 0.5);
-}
-
-.skill-card[data-skill="javascript"] {
-    background: linear-gradient(145deg, rgba(247, 223, 30, 0.15), rgba(247, 223, 30, 0.05));
-}
-.skill-card[data-skill="javascript"] .skill-icon {
-    color: #F7DF1E;
-    text-shadow: 0 0 10px rgba(247, 223, 30, 0.5);
-}
-
-.skill-card[data-skill="jdbc"] {
-    background: linear-gradient(145deg, rgba(0, 115, 150, 0.15), rgba(0, 115, 150, 0.05));
-}
-.skill-card[data-skill="jdbc"] .skill-icon {
-    color: #007396;
-    text-shadow: 0 0 10px rgba(0, 115, 150, 0.5);
-}
-
-.skill-card[data-skill="hibernate"] {
-    background: linear-gradient(145deg, rgba(89, 102, 108, 0.15), rgba(89, 102, 108, 0.05));
-}
-.skill-card[data-skill="hibernate"] .skill-icon {
-    color: #bcae79;
-    text-shadow: 0 0 10px rgba(188, 174, 121, 0.5);
-}
-
-.skill-card[data-skill="servlets"] {
-    background: linear-gradient(145deg, rgba(0, 115, 150, 0.15), rgba(0, 115, 150, 0.05));
-}
-.skill-card[data-skill="servlets"] .skill-icon {
-    color: #00A6ED;
-    text-shadow: 0 0 10px rgba(0, 166, 237, 0.5);
-}
-
-.skill-card[data-skill="spring"] {
-    background: linear-gradient(145deg, rgba(109, 179, 63, 0.15), rgba(109, 179, 63, 0.05));
-}
-.skill-card[data-skill="spring"] .skill-icon {
-    color: #68e912;
-    text-shadow: 0 0 10px rgba(102, 255, 0, 0.5);
-}
-
-.skill-card[data-skill="mysql"] {
-    background: linear-gradient(145deg, rgba(68, 121, 161, 0.15), rgba(68, 121, 161, 0.05));
-}
-.skill-card[data-skill="mysql"] .skill-icon {
-    color: #4479A1;
-    text-shadow: 0 0 10px rgba(68, 121, 161, 0.5);
-}
-
-.skill-icon {
-    background: transparent !important;
-    font-size: 2.5rem;
-}
-
-/* Improved Name Animation */
-.animate-name {
-    display: inline-block;
-    opacity: 0;
-    filter: blur(4px);
-    animation: fade-in 0.8s forwards cubic-bezier(0.11, 0, 0.5, 0);
-}
-
-@keyframes fade-in {
-    100% {
-        opacity: 1;
-        filter: blur(0);
-    }
-}
-
-/* Add delay for each character */
-.animate-name span:nth-child(1) { animation-delay: 0.1s }
-.animate-name span:nth-child(2) { animation-delay: 0.2s }
-.animate-name span:nth-child(3) { animation-delay: 0.3s }
-.animate-name span:nth-child(4) { animation-delay: 0.4s }
-.animate-name span:nth-child(5) { animation-delay: 0.5s }
-.animate-name span:nth-child(6) { animation-delay: 0.6s }
-.animate-name span:nth-child(7) { animation-delay: 0.7s }
-.animate-name span:nth-child(8) { animation-delay: 0.8s }
-.animate-name span:nth-child(9) { animation-delay: 0.9s }
-.animate-name span:nth-child(10) { animation-delay: 1.0s }
-.animate-name span:nth-child(11) { animation-delay: 1.1s }
-.animate-name span:nth-child(12) { animation-delay: 1.2s }
-
-/* Light mode adjustments */
-body.light-mode .skill-card {
-    background: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-}
-
-body.light-mode .skill-icon {
-    text-shadow: none;
-}
-/* Skills Section Styling */
-.skills-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-    gap: clamp(1rem, 3vw, 2rem);
-}
-
-.skill-card {
-    background-color: var(--accent-color);
-    border-radius: 10px;
-    padding: clamp(1.5rem, 4vw, 2rem);
-    text-align: center;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-    transition: transform 0.3s ease, background-color 0.3s;
-}
-
-.skill-card:hover {
-    transform: translateY(-10px);
-}
-
-.skill-icon {
-    width: clamp(60px, 8vw, 80px);
-    height: clamp(60px, 8vw, 80px);
-    margin: 0 auto 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--secondary-color);
-    border-radius: 50%;
-    transition: background-color 0.3s;
-}
-
-.skill-icon i {
-    font-size: clamp(1.8rem, 3vw, 2.5rem);
-    color: var(--primary-color);
-}
-
-.skill-title {
-    font-size: clamp(1.1rem, 2vw, 1.2rem);
-    margin-bottom: 0.5rem;
-}
-
-.skill-description {
-    font-size: clamp(0.85rem, 1.5vw, 0.9rem);
-    color: #cccccc;
-}
-
-/* Education Timeline Styling */
-.timeline-item {
-    margin-bottom: 2rem;
-    padding-left: clamp(1.5rem, 4vw, 2rem);
-    position: relative;
-}
-
-.timeline-item::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 2px;
-    height: 100%;
-    background-color: var(--primary-color);
-}
-
-.timeline-item::after {
-    content: '';
-    position: absolute;
-    left: -4px;
-    top: 0;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background-color: var(--primary-color);
-}
-
-/* Project Card Styling */
-.projects-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 2rem;
-    margin-top: 2rem;
-}
-
-.project-card {
-    background-color: var(--accent-color);
-    border-radius: 10px;
-    overflow: hidden;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    display: flex;
-    flex-direction: column;
-}
-
-.project-card:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 15px 30px rgba(0,0,0,0.3);
-}
-
-.project-image {
-    width: 100%;
-    height: 200px;
-    object-fit: cover;
-    border-bottom: 2px solid var(--primary-color);
-}
-
-.project-content {
-    padding: 1.5rem;
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-.project-title {
-    font-size: 1.5rem;
-    margin-bottom: 1rem;
-    color: var(--primary-color);
-}
-
-.project-description {
-    margin-bottom: 1rem;
-    flex-grow: 1;
-}
-
-.project-tech {
-    margin-bottom: 1rem;
-    font-size: 0.9rem;
-}
-
-.project-tech span {
-    display: inline-block;
-    background-color: var(--primary-color);
-    color: white;
-    padding: 0.3rem 0.8rem;
-    border-radius: 15px;
-    margin-right: 0.5rem;
-    margin-bottom: 0.5rem;
-}
-
-.project-links {
-    display: flex;
-    gap: 1rem;
-}
-
-.project-btn {
-    flex: 1;
-    text-align: center;
-    padding: 0.8rem;
-    border-radius: 5px;
-    text-decoration: none;
-    transition: all 0.3s ease;
-}
-
-.btn-view {
-    background-color: var(--primary-color);
-    color: white;
-}
-
-.btn-github {
-    background-color: #333;
-    color: white;
-}
-
-.btn-view:hover, .btn-github:hover {
-    opacity: 0.9;
-    transform: translateY(-2px);
-}
-
-/* Light mode adjustments */
-body.light-mode .project-card {
-    background-color: white;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-}
-
-/* Contact Section Styling */
-.contact-info, .contact-form {
-    max-width: 600px;
-    margin: 0 auto;
-    padding: clamp(1.5rem, 4vw, 2rem);
-    background-color: var(--accent-color);
-    border-radius: 10px;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-    transition: transform 0.3s ease, background-color 0.3s;
-}
-
-.contact-info:hover, .contact-form:hover {
-    transform: translateY(-10px);
-}
-
-.contact-info {
-    text-align: center;
-    margin-bottom: 2rem;
-}
-
-.contact-info p {
-    font-size: clamp(1rem, 1.5vw, 1.1rem);
-    margin-bottom: 1rem;
-}
-
-.contact-info a {
-    color: var(--primary-color);
-    text-decoration: none;
-    font-weight: 500;
-    transition: color 0.3s ease;
-}
-
-.contact-info a:hover {
-    color: var(--secondary-color);
-}
-
-/* Footer Styling */
-footer {
-    background-color: var(--accent-color); /* Dark background for footer */
-    color: var(--text-color); /* Light text color for readability */
-    text-align: center;
-    padding: clamp(1.5rem, 4vw, 2rem) 0;
-    font-size: clamp(0.9rem, 1.5vw, 1rem);
-    transition: background-color 0.3s, color 0.3s;
-}
-
-footer a {
-    color: var(--primary-color); /* Link color */
-    text-decoration: none;
-    transition: color 0.3s ease;
-}
-
-footer a:hover {
-    color: var(--secondary-color); /* Hover color for links */
-}
-
-/* Dark Mode Toggle Button */
-.theme-toggle {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 1000;
-    background: var(--primary-color);
-    border: none;
-    color: white;
-    padding: 15px;
-    border-radius: 50%;
-    cursor: pointer;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-    transition: transform 0.3s ease;
-    font-size: 1.2rem;
-}
-
-.theme-toggle:hover {
-    transform: scale(1.1);
-}
-
-/* Light Mode Styles */
-body.light-mode {
-    background-color: var(--light-dark-bg);
-    color: var(--light-text-color);
-}
-
-body.light-mode .navbar {
-    background-color: var(--light-accent-color);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-body.light-mode .nav-links li a {
-    color: var(--light-text-color);
-}
-
-body.light-mode .skill-card,
-body.light-mode .project-card,
-body.light-mode .contact-info,
-body.light-mode .contact-form {
-    background-color: white;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-}
-
-body.light-mode .skill-description {
-    color: #666666;
-}
-
-body.light-mode footer {
-    background-color: var(--light-accent-color);
-    color: var(--light-text-color);
-}
-
-/* Animation Classes */
-.fade-in {
-    opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 0.5s ease, transform 0.5s ease;
-}
-
-.fade-in.visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-.skill-card {
-    animation: cardPop 0.5s ease forwards;
-    opacity: 0;
-}
-
-@keyframes cardPop {
-    0% {
-        opacity: 0;
-        transform: scale(0.8);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-/* Skill Card Animation Delays */
-.skill-card:nth-child(1) { animation-delay: 0.4s; }
-.skill-card:nth-child(2) { animation-delay: 0.5s; }
-.skill-card:nth-child(3) { animation-delay: 0.6s; }
-.skill-card:nth-child(4) { animation-delay: 0.7s; }
-.skill-card:nth-child(5) { animation-delay: 0.8s; }
-.skill-card:nth-child(6) { animation-delay: 0.9s; }
-.skill-card:nth-child(7) { animation-delay: 0.7s; }
-.skill-card:nth-child(8) { animation-delay: 0.8s; }
-.skill-card:nth-child(9) { animation-delay: 0.9s; }
-/* Responsive Adjustments */
-@media (max-width: 768px) {
-    .nav-container {
-        flex-direction: column;
-    }
-
-    .nav-links {
-        margin-top: 1rem;
-        justify-content: center;
-        flex-wrap: wrap;
-    }
-
-    .home-container {
-        flex-direction: column-reverse;
-        text-align: center;
-    }
-
-    .contact-info, .contact-form {
-        margin: 1rem;
-    }
-}
-
-/* Mobile Menu */
-.mobile-menu-toggle {
-    display: none;
-    font-size: 1.5rem;
-    cursor: pointer;
-    color: var(--primary-color);
-}
-
-@media (max-width: 768px) {
-    .mobile-menu-toggle {
-        display: block;
-    }
-
-    .nav-links {
-        display: none;
-        width: 100%;
-    }
-
-    .nav-links.active {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .nav-links li {
-        width: 100%;
-        text-align: center;
-    }
-
-    .nav-links li a {
-        display: block;
-        padding: 0.8rem;
-    }
-}
-
-/* Navbar Styling */
-/* Responsive Adjustments */
-@media (max-width: 768px) {
-    .nav-container {
-        flex-direction: column;
-    }
-
-    .nav-links {
-        margin-top: 1rem;
-        justify-content: center;
-        flex-wrap: wrap;
-    }
-
-    .home-container {
-        flex-direction: column-reverse;
-        text-align: center;
-    }
-
-    .contact-info, .contact-form {
-        margin: 1rem;
-    }
-}
-
-/* Mobile Menu */
-.mobile-menu-toggle {
-    display: none;
-    font-size: 1.5rem;
-    cursor: pointer;
-    color: var(--primary-color);
-}
-
-@media (max-width: 768px) {
-    .mobile-menu-toggle {
-        display: block;
-    }
-
-    .nav-links {
-        display: none;
-        width: 100%;
-    }
-
-    .nav-links.active {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .nav-links li {
-        width: 100%;
-        text-align: center;
-    }
-
-    .nav-links li a {
-        display: block;
-        padding: 0.8rem;
-        transition: color 0.3s ease; /* Smooth transition for color change */
-    }
-}
-
-/* Navbar Styling */
-.navbar {
-    position: fixed;
-    top: 0;
-    width: 100%;
-    background-color: var(--accent-color);
-    z-index: 1000;
-    padding: 1rem 5%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Soft shadow for a floating effect */
-    transition: background-color 0.3s ease, box-shadow 0.3s ease; /* Transition for background and shadow */
-}
-
-.nav-container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    max-width: 1400px;
-    margin: 0 auto;
-}
-
-.logo {
-    font-size: 1.5rem;
-    font-weight: bold;
-    color: var(--primary-color);
-    text-decoration: none;
-    transition: color 0.3s ease; /* Smooth transition for logo color */
-}
-
-.logo:hover {
-    color: var(--accent-color); /* Change color on hover */
-}
-
-.nav-links {
-    display: flex;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    transition: opacity 0.3s ease; /* Smooth opacity change for the menu */
-}
-
-.nav-links li a {
-    color: var(--text-color);
-    text-decoration: none;
-    padding: 0.5rem 1rem;
-    position: relative;
-    overflow: hidden;
-    transition: color 0.3s ease, transform 0.3s ease; /* Smooth transition for color and hover animation */
-}
-
-.nav-links li a:hover {
-    color: var(--primary-color); /* Change color on hover */
-    transform: scale(1.1); /* Slight zoom effect */
-}
-
-.nav-links li a::after {
-    content: "";
-    position: absolute;
-    width: 100%;
-    height: 2px;
-    background-color: var(--primary-color);
-    bottom: 0;
-    left: 0;
-    transform: scaleX(0);
-    transition: transform 0.3s ease; /* Line animation */
-}
-
-.nav-links li a:hover::after {
-    transform: scaleX(1); /* Line animates on hover */
-}
-
-/* Mobile menu button */
-.mobile-menu-btn {
-    display: none;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0.5rem;
-    position: absolute;
-    top: 10px; /* Move to the top */
-    left: 10px; /* Move to the left */
-    transition: transform 0.3s ease; /* Add hover animation */
-}
-
-.mobile-menu-btn:hover {
-    transform: rotate(90deg); /* Rotate icon on hover */
-}
-
-.mobile-menu-btn span {
-    display: block;
-    width: 25px;
-    height: 3px;
-    background-color: var(--primary-color);
-    margin: 5px 0;
-    transition: background-color 0.3s ease; /* Smooth transition for color */
-}
-
-.mobile-menu-btn:hover span {
-    background-color: var(--accent-color); /* Change color of hamburger bars on hover */
-}
-
-/* Mobile styles */
-@media screen and (max-width: 768px) {
-    .mobile-menu-btn {
-        display: block;
-        color: white;
-    }
-
-    .nav-links {
-        display: none;
-        width: 100%;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        background-color: var(--accent-color);
-        flex-direction: column;
-        padding: 1rem 0;
-        opacity: 0; /* Start with the menu hidden */
-        transition: opacity 0.3s ease; /* Transition for menu display */
-    }
-
-    .nav-links.active {
-        display: flex;
-        opacity: 1; /* Make it visible when active */
-    }
-
-    .nav-links li {
-        width: 100%;
-        text-align: center;
-    }
-
-    .nav-links li a {
-        display: block;
-        padding: 1rem;
-        transition: color 0.3s ease; /* Smooth transition for link color */
-    }
-
-    .nav-links li a:hover {
-        color: var(--primary-color); /* Change color on hover */
-    }
-}
-/*form styling*/
-/* Ensure form input and textarea text is visible */
-/* Styling for the contact form */
-.contact-form {
-    max-width: 500px; /* Decrease the maximum width */
-    margin: 0 auto; /* Center the form horizontally */
-    padding: 1rem; /* Reduce padding */
-    background-color: var(--light-dark-bg); /* Light background */
-    border-radius: 8px; /* Slightly smaller border radius */
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); /* Subtle shadow for depth */
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem; /* Reduce spacing between form elements */
-}
-
-.contact-form label {
-    font-size: 0.9rem; /* Reduce label font size */
-    font-weight: bold;
-    color: var(--primary-color); /* Use primary color for labels */
-}
-
-.contact-form input,
-.contact-form textarea,
-.contact-form select {
-    width: 100%;
-    padding: 0.6rem; /* Reduce padding */
-    border: 1px solid var(--primary-color); /* Border with primary color */
-    border-radius: 4px; /* Slightly smaller border radius */
-    font-size: 0.9rem; /* Reduce font size */
-    background-color: white; /* Ensure a white background */
-    color: black; /* Black text for readability */
-}
-
-.contact-form input::placeholder,
-.contact-form textarea::placeholder {
-    color: rgba(0, 0, 0, 0.6); /* Placeholder text color */
-}
-
-.contact-form button {
-    padding: 0.6rem; /* Reduce button padding */
-    background-color: var(--primary-color); /* Button background color */
-    color: white;
-    border: none;
-    border-radius: 4px; /* Slightly smaller border radius */
-    font-size: 0.9rem; /* Reduce font size */
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-
-.contact-form button:hover {
-    background-color: var(--secondary-color); /* Change color on hover */
-}
-/* Dark mode styles for the contact form */
-/* Dark mode styles for entire form and CAPTCHA */
-body:not(.light-mode) .form-container,
-body:not(.light-mode) .captcha-container {
-    background-color: var(--accent-color);
-    border: 1px solid var(--secondary-color);
-    color: var(--text-color);
-}
-
-body:not(.light-mode) .form-input,
-body:not(.light-mode) #captcha-input {
-    background-color: var(--accent-color);
-    color: var(--text-color);
-    border: 1px solid var(--secondary-color);
-}
-
-body:not(.light-mode) .captcha-text {
-    background: linear-gradient(45deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
-    color: var(--text-color);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-}
-
-body:not(.light-mode) .captcha-text span {
-    color: var(--text-color);
-}
-
-body:not(.light-mode) .form-button,
-body:not(.light-mode) .refresh-captcha {
-    background-color: var(--secondary-color);
-    color: var(--text-color);
-}
-
-body:not(.light-mode) .form-button:hover,
-body:not(.light-mode) .refresh-captcha:hover {
-    background-color: var(--primary-color);
-}
-
-/* Add dark mode styling for labels and other form elements */
-body:not(.light-mode) label,
-body:not(.light-mode) .form-title {
-    color: var(--text-color);
-}
-
-/* Dark mode styles for the contact form */
-body:not(.light-mode) .contact-form {
-    background-color: var(--dark-bg); /* Ensure a visible dark background */
-    color: var(--text-color); /* Light text color for readability */
-    border: 1px solid var(--secondary-color); /* Add a border for better visibility */
-    box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2); /* Subtle white shadow for depth */
-}
-
-body:not(.light-mode) .contact-form input,
-body:not(.light-mode) .contact-form textarea,
-body:not(.light-mode) .contact-form select {
-    background-color: var(--accent-color); /* Dark input background */
-    color: var(--text-color); /* Light text color */
-    border: 1px solid var(--secondary-color); /* Adjust border color */
-}
-
-body:not(.light-mode) .contact-form input::placeholder,
-body:not(.light-mode) .contact-form textarea::placeholder {
-    color: rgba(255, 255, 255, 0.6); /* Light placeholder text */
-}
-
-body:not(.light-mode) .contact-form button {
-    background-color: var(--secondary-color); /* Adjust button background */
-    color: var(--text-color); /* Light text color */
-    border: 1px solid var(--secondary-color); /* Add border for better visibility */
-}
-
-body:not(.light-mode) .contact-form button:hover {
-    background-color: var(--primary-color); /* Change button color on hover */
-}
-/* Parallax Effect for the Home Section */
-.home {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(
-        rgba(0, 0, 0, 0.6),
-        rgba(11, 25, 44, 0.7)
-    ), url('https://cdn.pixabay.com/photo/2017/08/05/12/58/computer-2583383_1280.jpg');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed; /* Enables parallax effect */
-    padding: 80px 20px 20px;
-    position: relative;
-    z-index: 1;
-}
-
-.home::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    backdrop-filter: blur(0.5px);
-    -webkit-backdrop-filter: blur(0.5px);
-    z-index: 1;
-}
-
-/* Popup Modal Styling */
-.popup {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.7); /* Darker overlay for better focus */
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-    transition: opacity 0.3s ease, transform 0.3s ease; /* Smooth transition for appearance */
-    backdrop-filter: blur(5px); /* Adds a blur effect to the background */
-}
-
-.popup.hidden {
-    display: none;
-}
-
-.popup-content {
-    background: linear-gradient(135deg, #ffffff, #f9f9f9); /* Subtle gradient for a modern look */
-    padding: 2.5rem; /* Increased padding for better spacing */
-    border-radius: 15px; /* Softer rounded corners */
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); /* Deeper shadow for a floating effect */
-    animation: popupFadeIn 0.5s ease; /* Animation for popup appearance */
-}
-
-.popup-content h2 {
-    margin-bottom: 1.5rem;
-    color: var(--primary-color);
-    font-size: 1.8rem; /* Slightly larger font size */
-    font-weight: bold;
-    text-transform: uppercase; /* Adds emphasis */
-}
-
-.popup-content p {
-    margin-bottom: 2rem;
-    color: #555; /* Softer text color for readability */
-    font-size: 1rem;
-    line-height: 1.6; /* Improved line spacing */
-}
-
-.popup-content .btn {
-    margin: 0.5rem;
-    padding: 0.8rem 2rem; /* Wider buttons for better usability */
-    font-size: 1rem;
-    border: none;
-    border-radius: 8px; /* Softer button corners */
-    cursor: pointer;
-    transition: background-color 0.3s ease, transform 0.2s ease; /* Smooth hover effects */
-}
-
-.popup-content .btn:hover {
-    opacity: 0.9;
-    transform: scale(1.05); /* Slight zoom effect on hover */
-}
-
-.popup-content .btn:first-child {
-    background-color: var(--primary-color);
-    color: white;
-    box-shadow: 0 4px 10px rgba(255, 101, 0, 0.3); /* Subtle glow effect */
-}
-
-.popup-content .btn:last-child {
-    background-color: #e0e0e0;
-    color: #333;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for contrast */
-}
-
-.popup-content .btn:last-child:hover {
-    background-color: #d6d6d6; /* Slightly darker on hover */
-}
-
-/* Popup Fade-In Animation */
-@keyframes popupFadeIn {
-    from {
-        opacity: 0;
-        transform: scale(0.8); /* Start smaller */
-    }
-    to {
-        opacity: 1;
-        transform: scale(1); /* Full size */
-    }
-}
-
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Babu Reddy N R | Java Full Stack Developer in Bengaluru</title>
+  <meta name="description" content="Babu Reddy N R is a Java Full Stack Developer in Bengaluru with 2+ years of experience building enterprise applications with Spring Boot, React and MySQL.">
+  <meta name="author" content="Babu Reddy N R">
+  <meta name="theme-color" content="#08090b">
+  <link rel="canonical" href="https://babureddynr.github.io/portfolio.in/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Babu Reddy N R">
+  <meta property="og:title" content="Babu Reddy N R | Java Full Stack Developer">
+  <meta property="og:description" content="Scalable backend systems, enterprise applications and modern web experiences with Spring Boot, React and MySQL.">
+  <meta property="og:url" content="https://babureddynr.github.io/portfolio.in/">
+  <meta property="og:image" content="https://babureddynr.github.io/portfolio.in/assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Babu Reddy N R, Java Full Stack Developer. Building Digital Experiences Through Code.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="assets/js/main.js" defer></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Babu Reddy N R",
+    "jobTitle": "Java Full Stack Developer",
+    "url": "https://babureddynr.github.io/portfolio.in/",
+    "image": "https://babureddynr.github.io/portfolio.in/assets/img/babu-reddy.webp",
+    "email": "mailto:babureddynr1@gmail.com",
+    "address": { "@type": "PostalAddress", "addressLocality": "Bengaluru", "addressRegion": "Karnataka", "addressCountry": "IN" },
+    "worksFor": { "@type": "Organization", "name": "BlueTree Consultancy Services Pvt. Ltd." },
+    "sameAs": ["https://github.com/babureddynr", "https://www.linkedin.com/in/babureddynr"],
+    "knowsAbout": ["Java", "Spring Boot", "REST APIs", "React", "MySQL"]
+  }
+  </script>
 </head>
-<body>
-        <div class="wave-effect"></div>
-    <nav class="navbar">
-        <div class="nav-container">
-            <a href="#" class="logo">BR</a>
-            <button class="mobile-menu-btn">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <ul  class="nav-links">
-                <li style="color: rgb(255, 89, 0);"><a style="color: rgb(255, 68, 0);" href="#home">Home</a></li>
-                <li><a style="color: rgb(255, 68, 0);" href="#about">About</a></li>
-                <li><a style="color: rgb(255, 68, 0);" href="#skills">Skills</a></li>
-                <li><a style="color: rgb(255, 68, 0);" href="#experience">Experience</a></li>
-                <li><a style="color: rgb(255, 68, 0);" href="#education">Education</a></li>
-                <li><a style="color: rgb(255, 68, 0);" href="#projects">Projects</a></li>
-                <li><a style="color: rgb(255, 68, 0);" href="#contact">Contact</a></li>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-java" viewBox="0 0 24 24"><path d="M11.915 0 11.7.215C9.515 2.4 7.47 6.39 6.046 10.483c-1.064 1.024-3.633 2.81-3.711 3.551-.093.87 1.746 2.611 1.55 3.235-.198.625-1.304 1.408-1.014 1.939.1.188.823.011 1.277-.491a13.389 13.389 0 0 0-.017 2.14c.076.906.27 1.668.643 2.232.372.563.956.911 1.667.911.397 0 .727-.114 1.024-.264.298-.149.571-.33.91-.5.68-.34 1.634-.666 3.53-.604 1.903.062 2.872.39 3.559.704.687.314 1.15.664 1.925.664.767 0 1.395-.336 1.807-.9.412-.563.631-1.33.72-2.24.06-.623.055-1.32 0-2.066.454.45 1.117.604 1.213.424.29-.53-.816-1.314-1.013-1.937-.198-.624 1.642-2.366 1.549-3.236-.08-.748-2.707-2.568-3.748-3.586C16.428 6.374 14.308 2.394 12.13.215zm.175 6.038a2.95 2.95 0 0 1 2.943 2.942 2.95 2.95 0 0 1-2.943 2.943A2.95 2.95 0 0 1 9.148 8.98a2.95 2.95 0 0 1 2.942-2.942zM8.685 7.983a3.515 3.515 0 0 0-.145.997c0 1.951 1.6 3.55 3.55 3.55 1.95 0 3.55-1.598 3.55-3.55 0-.329-.046-.648-.132-.951.334.095.64.208.915.336a42.699 42.699 0 0 1 2.042 5.829c.678 2.545 1.01 4.92.846 6.607-.082.844-.29 1.51-.606 1.94-.315.431-.713.651-1.315.651-.593 0-.932-.27-1.673-.61-.741-.338-1.825-.694-3.792-.758-1.974-.064-3.073.293-3.821.669-.375.188-.659.373-.911.5s-.466.2-.752.2c-.53 0-.876-.209-1.16-.64-.285-.43-.474-1.101-.545-1.948-.141-1.693.176-4.069.823-6.614a43.155 43.155 0 0 1 1.934-5.783c.348-.167.749-.31 1.192-.425zm-3.382 4.362a.216.216 0 0 1 .13.031c-.166.56-.323 1.116-.463 1.665a33.849 33.849 0 0 0-.547 2.555 3.9 3.9 0 0 0-.2-.39c-.58-1.012-.914-1.642-1.16-2.08.315-.24 1.679-1.755 2.24-1.781zm13.394.01c.562.027 1.926 1.543 2.24 1.783-.246.438-.58 1.068-1.16 2.08a4.428 4.428 0 0 0-.163.309 32.354 32.354 0 0 0-.562-2.49 40.579 40.579 0 0 0-.482-1.652.216.216 0 0 1 .127-.03z"/></symbol>
+    <symbol id="i-springboot" viewBox="0 0 24 24"><path d="m23.693 10.7058-4.73-8.1844c-.4094-.7106-1.4166-1.2942-2.2402-1.2942H7.2725c-.819 0-1.8308.5836-2.2402 1.2942L.307 10.7058c-.4095.7106-.4095 1.873 0 2.5837l4.7252 8.189c.4094.7107 1.4166 1.2943 2.2402 1.2943h9.455c.819 0 1.826-.5836 2.2402-1.2942l4.7252-8.189c.4095-.7107.4095-1.8732 0-2.5838zM10.9763 5.7547c0-.5365.4377-.9742.9742-.9742s.9742.4377.9742.9742v5.8217c0 .5366-.4377.9742-.9742.9742s-.9742-.4376-.9742-.9742zm.9742 12.4294c-3.6427 0-6.6077-2.965-6.6077-6.6077.0047-2.0896.993-4.0521 2.6685-5.304a.8657.8657 0 0 1 1.2142.1788.8657.8657 0 0 1-.1788 1.2143c-2.1602 1.6048-2.612 4.6592-1.0072 6.8194 1.6049 2.1603 4.6593 2.612 6.8195 1.0072 1.2378-.9177 1.9673-2.372 1.9673-3.9157a4.8972 4.8972 0 0 0-1.9861-3.925c-.386-.2824-.466-.8284-.1836-1.2143.2824-.386.8283-.466 1.2143-.1835 1.6895 1.2471 2.6826 3.2238 2.6873 5.3228 0 3.6474-2.965 6.6077-6.6077 6.6077z"/></symbol>
+    <symbol id="i-spring" viewBox="0 0 24 24"><path d="M21.8537 1.4158a10.4504 10.4504 0 0 1-1.284 2.2471A11.9666 11.9666 0 1 0 3.8518 20.7757l.4445.3951a11.9543 11.9543 0 0 0 19.6316-8.2971c.3457-3.0126-.568-6.8649-2.0743-11.458zM5.5805 20.8745a1.0174 1.0174 0 1 1-.1482-1.4323 1.0396 1.0396 0 0 1 .1482 1.4323zm16.1991-3.5806c-2.9385 3.9263-9.2601 2.5928-13.2852 2.7904 0 0-.7161.0494-1.4323.1481 0 0 .2717-.1234.6174-.2469 2.8398-.9877 4.1732-1.1853 5.9018-2.0743 3.2349-1.6545 6.4698-5.2844 7.1118-9.0379-1.2347 3.6053-4.9881 6.7167-8.3959 7.9761-2.3459.8643-6.5685 1.7039-6.5685 1.7039l-.1729-.0988c-2.8645-1.4076-2.9632-7.6304 2.2718-9.6306 2.2966-.889 4.4696-.395 6.9637-.9877 2.6422-.6174 5.7043-2.5929 6.939-5.1857 1.3828 4.1732 3.062 10.643.0493 14.6434z"/></symbol>
+    <symbol id="i-hibernate" viewBox="0 0 24 24"><path d="M5.365 0L9.98 7.994h8.95L14.31 0H5.366zm-.431.248L.46 7.994l4.613 8.008L9.55 8.24 4.934.248zm13.992 7.75l-4.475 7.76 4.617 7.992 4.471-7.744-4.613-8.008zm-4.905 8.006l-8.95.002L9.688 24h8.946l-4.615-7.994.001-.002Z"/></symbol>
+    <symbol id="i-react" viewBox="0 0 24 24"><path d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/></symbol>
+    <symbol id="i-typescript" viewBox="0 0 24 24"><path d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"/></symbol>
+    <symbol id="i-javascript" viewBox="0 0 24 24"><path d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z"/></symbol>
+    <symbol id="i-html" viewBox="0 0 24 24"><path d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></symbol>
+    <symbol id="i-css" viewBox="0 0 24 24"><path d="M0 0v20.16A3.84 3.84 0 0 0 3.84 24h16.32A3.84 3.84 0 0 0 24 20.16V3.84A3.84 3.84 0 0 0 20.16 0Zm14.256 13.08c1.56 0 2.28 1.08 2.304 2.64h-1.608c.024-.288-.048-.6-.144-.84-.096-.192-.288-.264-.552-.264-.456 0-.696.264-.696.84-.024.576.288.888.768 1.08.72.288 1.608.744 1.92 1.296q.432.648.432 1.656c0 1.608-.912 2.592-2.496 2.592-1.656 0-2.4-1.032-2.424-2.688h1.68c0 .792.264 1.176.792 1.176.264 0 .456-.072.552-.24.192-.312.24-1.176-.048-1.512-.312-.408-.912-.6-1.32-.816q-.828-.396-1.224-.936c-.24-.36-.36-.888-.36-1.536 0-1.44.936-2.472 2.424-2.448m5.4 0c1.584 0 2.304 1.08 2.328 2.64h-1.608c0-.288-.048-.6-.168-.84-.096-.192-.264-.264-.528-.264-.48 0-.72.264-.72.84s.288.888.792 1.08c.696.288 1.608.744 1.92 1.296.264.432.408.984.408 1.656.024 1.608-.888 2.592-2.472 2.592-1.68 0-2.424-1.056-2.448-2.688h1.68c0 .744.264 1.176.792 1.176.264 0 .456-.072.552-.24.216-.312.264-1.176-.048-1.512-.288-.408-.888-.6-1.32-.816-.552-.264-.96-.576-1.2-.936s-.36-.888-.36-1.536c-.024-1.44.912-2.472 2.4-2.448m-11.031.018c.711-.006 1.419.198 1.839.63.432.432.672 1.128.648 1.992H9.336c.024-.456-.096-.792-.432-.96-.312-.144-.768-.048-.888.24-.12.264-.192.576-.168.864v3.504c0 .744.264 1.128.768 1.128a.65.65 0 0 0 .552-.264c.168-.24.192-.552.168-.84h1.776c.096 1.632-.984 2.712-2.568 2.688-1.536 0-2.496-.864-2.472-2.472v-4.032c0-.816.24-1.44.696-1.848.432-.408 1.146-.624 1.857-.63"/></symbol>
+    <symbol id="i-mui" viewBox="0 0 24 24"><path d="M20.229 15.793a.666.666 0 0 0 .244-.243.666.666 0 0 0 .09-.333l.012-3.858a.666.666 0 0 1 .09-.333.666.666 0 0 1 .245-.243L23 9.58a.667.667 0 0 1 .333-.088.667.667 0 0 1 .333.09.667.667 0 0 1 .244.243.666.666 0 0 1 .089.333v7.014a.667.667 0 0 1-.335.578l-7.893 4.534a.666.666 0 0 1-.662 0l-6.194-3.542a.667.667 0 0 1-.246-.244.667.667 0 0 1-.09-.335v-3.537c0-.004.004-.006.008-.004s.008 0 .008-.005v-.004c0-.003.002-.005.004-.007l5.102-2.93c.004-.003.002-.01-.003-.01a.005.005 0 0 1-.004-.002.005.005 0 0 1-.001-.004l.01-3.467a.667.667 0 0 0-.333-.58.667.667 0 0 0-.667 0L8.912 9.799a.667.667 0 0 1-.665 0l-3.804-2.19a.667.667 0 0 0-.999.577v6.267a.667.667 0 0 1-.332.577.666.666 0 0 1-.332.09.667.667 0 0 1-.333-.088L.336 13.825a.667.667 0 0 1-.246-.244.667.667 0 0 1-.09-.336L.019 2.292a.667.667 0 0 1 .998-.577l7.23 4.153a.667.667 0 0 0 .665 0l7.228-4.153a.666.666 0 0 1 .333-.088.666.666 0 0 1 .333.09.667.667 0 0 1 .244.244.667.667 0 0 1 .088.333V13.25c0 .117-.03.232-.089.334a.667.667 0 0 1-.245.244l-3.785 2.18a.667.667 0 0 0-.245.245.666.666 0 0 0-.089.334.667.667 0 0 0 .09.334.666.666 0 0 0 .247.244l2.088 1.189a.67.67 0 0 0 .33.087.667.667 0 0 0 .332-.089l4.457-2.56Zm.438-9.828a.666.666 0 0 0 .09.335.666.666 0 0 0 .248.244.667.667 0 0 0 .67-.008l2.001-1.2a.666.666 0 0 0 .237-.243.667.667 0 0 0 .087-.329V2.32a.667.667 0 0 0-.091-.335.667.667 0 0 0-.584-.33.667.667 0 0 0-.334.094l-2 1.2a.666.666 0 0 0-.238.243.668.668 0 0 0-.086.329v2.445Z"/></symbol>
+    <symbol id="i-reactquery" viewBox="0 0 24 24"><path d="M6.9297 13.6875c.164-.0938.375-.0352.4687.1328l.0625.1055c.4805.8515.9805 1.6601 1.5 2.4258.6133.9023 1.3047 1.8164 2.0743 2.7421a.3455.3455 0 0 1-.0391.4844l-.0742.0664c-2.543 2.2227-4.1914 2.664-4.9532 1.332-.746-1.3046-.4765-3.6718.8086-7.1093a.3437.3437 0 0 1 .1524-.1797ZM17.75 16.3008c.1836-.0313.3594.086.3945.2695l.0196.1016c.6289 3.2851.1875 4.9297-1.3243 4.9297-1.4804 0-3.3593-1.4024-5.6484-4.2032a.3271.3271 0 0 1-.0742-.2226c0-.1875.1562-.3399.3437-.3399h.1211a32.9838 32.9838 0 0 0 2.8086-.0976c1.0703-.086 2.1914-.2305 3.3594-.4375zm.871-6.9766a.3528.3528 0 0 1 .4454-.211l.1016.0352c3.2617 1.1094 4.5039 2.332 3.7187 3.6641-.7656 1.3047-2.9922 2.254-6.6836 2.8477-.082.0117-.168-.004-.2383-.047-.168-.0976-.2265-.3085-.125-.4765l.0625-.1054c.504-.8438.957-1.6836 1.3672-2.5235.4766-.9883.9297-2.0508 1.3516-3.1836zM7.797 8.3398c.082-.0117.168.004.2383.047.168.0976.2265.3085.125.4765l-.0625.1054a34.0882 34.0882 0 0 0-1.3672 2.5235c-.4766.9883-.9297 2.0508-1.3516 3.1836a.3528.3528 0 0 1-.4453.211l-.1016-.0352c-3.2617-1.1094-4.5039-2.332-3.7187-3.6641.7656-1.3047 2.9922-2.254 6.6836-2.8477Zm5.2812-3.9843c2.543-2.2227 4.1914-2.664 4.9532-1.332.746 1.3046.4765 3.6718-.8086 7.1093a.3436.3436 0 0 1-.1524.1797c-.164.0938-.375.0352-.4687-.1328l-.0625-.1055c-.4805-.8515-.9805-1.6601-1.5-2.4258-.6133-.9023-1.3047-1.8164-2.0743-2.7421a.3455.3455 0 0 1 .0391-.4844Zm-5.793-2.082c1.4805 0 3.3633 1.4023 5.6485 4.203a.3488.3488 0 0 1 .0781.2188c-.0039.1914-.1562.3438-.3476.3438l-.1172-.004a34.5835 34.5835 0 0 0-2.8086.1016c-1.0742.086-2.1953.2305-3.3633.4375a.343.343 0 0 1-.3945-.2734l-.0196-.0977c-.629-3.2851-.1876-4.9297 1.3242-4.9297Zm2.8711 5.8124h3.6875a.638.638 0 0 1 .5508.3164l1.8477 3.2188a.6437.6437 0 0 1 0 .6289l-1.8477 3.2227a.638.638 0 0 1-.5507.3164h-3.6875c-.2266 0-.4375-.1211-.547-.3164L7.7579 12.25a.6437.6437 0 0 1 0-.629l1.8516-3.2187c.1093-.1953.3203-.3164.5468-.3164Zm3.2305.793a.638.638 0 0 1 .5508.3164l1.3906 2.4258a.6437.6437 0 0 1 0 .6289l-1.3906 2.4297a.638.638 0 0 1-.5508.3164h-2.7734c-.2266 0-.4375-.1211-.5469-.3164L8.672 12.25a.6437.6437 0 0 1 0-.629l1.3945-2.4257c.1094-.1953.3203-.3164.5469-.3164Zm-.4922.8672h-1.789c-.2266 0-.4336.1172-.547.3164l-.8983 1.5586a.6437.6437 0 0 0 0 .6289l.8984 1.5625a.6317.6317 0 0 0 .5469.3164h1.789a.6317.6317 0 0 0 .547-.3164l.8983-1.5625a.6437.6437 0 0 0 0-.629l-.8984-1.5585c-.1133-.1992-.3203-.3164-.5469-.3164Zm-.4765.8281c.2265 0 .4375.1211.5468.3164l.422.7305c.1132.1953.1132.4375 0 .6289l-.422.7344c-.1093.1953-.3203.3164-.5468.3164h-.836a.6317.6317 0 0 1-.5468-.3164l-.422-.7344c-.1132-.1914-.1132-.4336 0-.629l.422-.7304a.6317.6317 0 0 1 .5468-.3164zm-.418.8164a.548.548 0 0 0-.4727.2735c-.0976.168-.0976.375 0 .5468a.5444.5444 0 0 0 .4727.2696.5444.5444 0 0 0 .4727-.2696c.0976-.1718.0976-.3789 0-.5468A.548.548 0 0 0 12 11.3906Zm-4.4219.5469h.9805M18.9805 7.75c.3906-1.8945.4765-3.3438.2226-4.3984-.1484-.629-.4218-1.1368-.8398-1.5078-.4414-.3907-1-.582-1.625-.582-1.0352 0-2.1211.4726-3.2813 1.3671-.4726.3633-.9648.8047-1.4726 1.3164-.043-.0508-.086-.1015-.1367-.1445-1.4454-1.2852-2.6602-2.082-3.6993-2.3906-.6171-.1836-1.1953-.1993-1.7226-.0235-.5586.1875-1.004.5742-1.3164 1.1172-.5156.8945-.6524 2.0742-.461 3.5274.0782.5898.2149 1.2343.4024 1.9335a1.1187 1.1187 0 0 0-.2149.047C3.008 8.621 1.711 9.2694.9258 10.0155c-.4649.4414-.7695.9375-.8828 1.4805-.1133.5781 0 1.1562.3125 1.6992.5156.8945 1.4648 1.5977 2.8164 2.1563.543.2226 1.1562.4257 1.8437.6093a1.0227 1.0227 0 0 0-.0703.2266c-.3906 1.8906-.4765 3.3438-.2226 4.3945.1484.629.4257 1.1407.8398 1.5078.4414.3907 1 .582 1.625.582 1.0352 0 2.121-.4726 3.2813-1.3632.4765-.3711.9726-.8164 1.4882-1.336a1.2 1.2 0 0 0 .1953.2266c1.4454 1.2852 2.6602 2.082 3.6993 2.3906.6172.1836 1.1953.1993 1.7226.0235.5586-.1875 1.004-.5742 1.3164-1.1172.5157-.8945.6524-2.0742.461-3.5273-.082-.6133-.2227-1.2813-.4258-2.0118a1.2248 1.2248 0 0 0 .2383-.0468c1.828-.6094 3.125-1.2578 3.9101-2.004.4649-.4413.7696-.9374.8828-1.4804.1133-.5781 0-1.1563-.3125-1.6992-.5156-.8946-1.4648-1.5977-2.8164-2.1563-.5586-.2304-1.1953-.4414-1.9062-.625a.8647.8647 0 0 0 .0586-.1953z"/></symbol>
+    <symbol id="i-axios" viewBox="0 0 24 24"><path d="M11.0683 2.89968V22.2973l-2.11399 1.70265V7.8638H4.975l6.0933-4.96412zM14.93426 0v15.76724H19.025l-6.20044 5.08865V1.4689L14.93426 0z"/></symbol>
+    <symbol id="i-vite" viewBox="0 0 24 24"><path d="M13.056 23.238a.57.57 0 0 1-1.02-.355v-5.202c0-.63-.512-1.143-1.144-1.143H5.148a.57.57 0 0 1-.464-.903l3.777-5.29c.54-.753 0-1.804-.93-1.804H.57a.574.574 0 0 1-.543-.746.6.6 0 0 1 .08-.157L5.008.78a.57.57 0 0 1 .467-.24h14.589a.57.57 0 0 1 .466.903l-3.778 5.29c-.54.755 0 1.806.93 1.806h5.745c.238 0 .424.138.513.322a.56.56 0 0 1-.063.603z"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><path d="M13.09 23.549a1.54 1.54 0 0 1-2.18 0L.451 13.089a1.54 1.54 0 0 1 0-2.179l7.191-7.19 2.733 2.733a1.85 1.85 0 0 0 .964 2.326v6.66a1.849 1.849 0 1 0 1.54 0V8.957l2.508 2.508a1.85 1.85 0 1 0 1.09-1.09l-2.634-2.634a1.85 1.85 0 0 0-2.378-2.377L8.73 2.63 10.91.451a1.54 1.54 0 0 1 2.179 0l10.459 10.46a1.54 1.54 0 0 1 0 2.179z"/></symbol>
+    <symbol id="i-maven" viewBox="0 0 24 24"><path d="M4.237.001c-.312-.013-.665.072-.828.457-.158.374-.283 1.188-.34 2.276l1.223.591c-.02-.737.007-1.43.076-2.066-.026.299-.056.96.006 2.039.019.342.049.725.088 1.15.002.024.002.047.007.069a45.485 45.485 0 0 0 .309 2.412c.057.368.126.752.195 1.16l-.01.01c.014.01.015.018.014.023l.03.16c.03.162.06.328.093.494l.108.553.056.289a61.72 61.72 0 0 0 .457 2.068c.09.382.186.78.287 1.186.098.386.199.783.309 1.193.096.362.199.735.303 1.117.003.018.012.036.015.055a145.826 145.826 0 0 0 .34 1.185l.049.174c.078.261.158.533.242.805a4.2 4.2 0 0 1-.293-.135l-.19-.654c-.02-.077-.042-.148-.062-.225l-.002-.004-.004-.002c-.087-.3-.17-.607-.257-.916-.023-.087-.044-.173-.069-.263l-.314-1.178c-.1-.381-.194-.765-.29-1.154-.094-.39-.185-.78-.277-1.172-.093-.401-.181-.8-.265-1.203-.085-.396-.161-.798-.24-1.193a50.315 50.315 0 0 1-.211-1.17c-.004-.013-.006-.03-.01-.041l.004-.002c-.057-.386-.116-.77-.174-1.15a60.905 60.905 0 0 1-.154-1.204 27.447 27.447 0 0 1-.172-2.41l-1.22-.59c-.004.074-.01.15-.013.23-.012.294-.02.605-.023.93a45.3 45.3 0 0 0 .006 1.157c.009.37.025.755.045 1.148.02.336.042.675.07 1.022l.002.039.006.004c.003.023.007.05.006.076.033.368.064.739.107 1.115a34.493 34.493 0 0 0 .303 2.125c.01.064.024.131.035.195a23.418 23.418 0 0 0 .547 2.32c.07.237.14.464.21.68.063.182.13.365.194.545.155.422.327.832.512 1.232l.006.004a.318.318 0 0 0 .02.05c.225.485.475.95.755 1.395.01.013.02.033.03.047-.455-.183-1.259-.098-1.253-.097.83.288 1.557.64 2.016 1.175-.183.2-.523.352-.953.477.594.064.924-.039 1.045-.092-.31.26-.483.732-.635 1.24.35-.57.696-.949 1.033-1.094.078.258.162.524.244.788A147.532 147.532 0 0 0 5.157 24a.56.56 0 0 0 .43-.312c.13-.282.83-1.775 1.908-3.875.413 1.303.88 2.679 1.386 4.109a.494.494 0 0 0 .076-.465 103.735 103.735 0 0 1-1.308-3.945c.154-.299.316-.612.484-.932.125.04.255.094.389.155.203.186.352.491.482.84a1.515 1.515 0 0 0-.334-1.098c1.335.258 2.547.09 3.287-.81a3.97 3.97 0 0 0 .192-.258c-.325.304-.682.404-1.313.273.996-.281 1.523-.617 2.035-1.22.12-.145.244-.303.371-.48-.943.722-1.927.822-2.9.493l-.045-.018c.914.02 2.203-.474 3.092-1.189.41-.33.796-.73 1.17-1.21.28-.359.55-.76.82-1.216.234-.393.468-.824.7-1.293a2.83 2.83 0 0 1-.74.137l-.144.008c-.048.002-.093 0-.146.002.885-.198 1.5-.74 1.994-1.447-.24.117-.628.262-1.07.297-.058.006-.12.006-.182.006-.013-.002-.028 0-.047-.002.306-.078.574-.178.81-.309a3.363 3.363 0 0 0 .358-.236c.044-.037.088-.07.13-.106.099-.086.193-.18.28-.287.028-.034.056-.063.08-.098.036-.05.073-.098.104-.146a8.388 8.388 0 0 0 .51-.828c.015-.031.032-.057.046-.088.04-.084.08-.16.11-.227.042-.099.074-.179.092-.238a.515.515 0 0 1-.108.051c-.273.112-.727.187-1.086.201-.004 0-.008 0-.013.004h-.067c.72-.214 1.067-.45 1.422-.818a13.883 13.883 0 0 0 1.154-1.428c.264-.37.505-.738.692-1.072a6.5 6.5 0 0 0 .298-.592c.066-.157.122-.305.172-.45-.466.01-.986.011-1.48 0 .495.01 1.015.007 1.484-.005.5-1.485.063-2.262.063-2.262s-.526-1.212-1.4-.851c-.426.175-1.172.73-2.083 1.56l.514 1.45a17.561 17.561 0 0 1 1.703-1.602c-.257.22-.807.726-1.615 1.644-.256.29-.537.624-.844.997-.017.02-.035.038-.047.06a51.435 51.435 0 0 0-1.666 2.187c-.248.34-.498.704-.765 1.088h-.016c.002.02-.004.028-.01.032l-.101.152c-.104.155-.213.31-.318.47l-.352.534c-.061.09-.124.181-.186.277-.184.282-.367.573-.558.873a97.351 97.351 0 0 0-1.428 2.338 96.866 96.866 0 0 0-1.341 2.343c-.012.017-.02.04-.034.057a197.256 197.256 0 0 0-.668 1.223l-.097.181c-.17.318-.346.642-.52.979 0 .004-.005.008-.006.013-.026.048-.05.093-.072.141-.117.222-.218.424-.45.87a1.352 1.352 0 0 0-.233-.182l.345-.65c.047-.089.096-.177.143-.27l.04-.077.546-1.001.13-.233v-.006l-.001-.006c.169-.31.345-.62.52-.94.051-.087.102-.173.153-.265.224-.395.454-.794.684-1.197a91.685 91.685 0 0 1 2.135-3.504c.247-.386.503-.77.754-1.152.092-.138.182-.272.279-.41a72.9 72.9 0 0 1 .48-.701c.007-.012.019-.024.026-.037h.006c.26-.356.517-.713.773-1.065.278-.373.554-.735.83-1.09a31.075 31.075 0 0 1 1.777-2.075l-.515-1.446c-.06.057-.126.116-.192.178a32.37 32.37 0 0 0-.758.729c-.295.294-.597.606-.912.935a46.032 46.032 0 0 0-1.632 1.838l-.03.033.002.008c-.017.02-.033.044-.054.064-.266.323-.538.649-.801.985a39.105 39.105 0 0 0-1.445 1.95c-.043.06-.085.126-.127.186a26.458 26.458 0 0 0-1.403 2.303c-.13.247-.256.485-.37.715-.096.195-.187.395-.278.591-.21.463-.398.93-.566 1.399l.002.006a.36.36 0 0 0-.026.058c-.108.303-.203.608-.29.914-.14.174-.302.325-.483.46a3.505 3.505 0 0 0-.131-.153 5.148 5.148 0 0 0 .824-2.211 6.4 6.4 0 0 0-.016-1.488c-.046-.4-.126-.82-.238-1.274-.097-.393-.217-.81-.363-1.248-.091.185-.22.367-.379.545l-.086.094c-.029.032-.06.06-.092.094.434-.674.486-1.397.358-2.148a2.722 2.722 0 0 1-.49.85c-.033.038-.072.077-.11.116-.01.007-.019.018-.033.028.144-.24.25-.467.318-.698a1.29 1.29 0 0 0 .04-.146 2.85 2.85 0 0 0 .038-.225l.018-.146a2.11 2.11 0 0 0-.002-.354c-.003-.04-.004-.076-.01-.113-.01-.055-.016-.105-.027-.154a7.416 7.416 0 0 0-.193-.84c-.01-.028-.015-.056-.026-.084-.027-.079-.048-.149-.072-.209a2.1 2.1 0 0 0-.09-.209.455.455 0 0 1-.035.1c-.102.24-.34.57-.557.8-.003.003-.007.005-.007.01l-.04.043c.318-.58.39-.946.385-1.398a12.274 12.274 0 0 0-.16-1.615 10.68 10.68 0 0 0-.232-1.104 5.853 5.853 0 0 0-.18-.558 6.337 6.337 0 0 0-.172-.391 26.18 26.18 0 0 0 .002-.004C5.576.341 4.82.124 4.82.124s-.27-.11-.582-.123zm3.38 15.783l.032.082v.002c-.06.033-.116.067-.178.097-.012.004-.024.012-.039.018a2.41 2.41 0 0 0 .186-.2zm-.603 1.626c.13.136.25.242.354.32l.07.227a1.866 1.866 0 0 0-.246.053l-.03-.098c-.024-.084-.048-.17-.076-.257l-.021-.073zm.26.875a2.34 2.34 0 0 1 .271.01l.07.229a.778.778 0 0 1 .247-.004l-.326.627a127.643 127.643 0 0 1-.262-.862z"/></symbol>
+    <symbol id="i-postman" viewBox="0 0 24 24"><path d="M13.527.099C6.955-.744.942 3.9.099 10.473c-.843 6.572 3.8 12.584 10.373 13.428 6.573.843 12.587-3.801 13.428-10.374C24.744 6.955 20.101.943 13.527.099zm2.471 7.485a.855.855 0 0 0-.593.25l-4.453 4.453-.307-.307-.643-.643c4.389-4.376 5.18-4.418 5.996-3.753zm-4.863 4.861l4.44-4.44a.62.62 0 1 1 .847.903l-4.699 4.125-.588-.588zm.33.694l-1.1.238a.06.06 0 0 1-.067-.032.06.06 0 0 1 .01-.073l.645-.645.512.512zm-2.803-.459l1.172-1.172.879.878-1.979.426a.074.074 0 0 1-.085-.039.072.072 0 0 1 .013-.093zm-3.646 6.058a.076.076 0 0 1-.069-.083.077.077 0 0 1 .022-.046h.002l.946-.946 1.222 1.222-2.123-.147zm2.425-1.256a.228.228 0 0 0-.117.256l.203.865a.125.125 0 0 1-.211.117h-.003l-.934-.934-.294-.295 3.762-3.758 1.82-.393.874.874c-1.255 1.102-2.971 2.201-5.1 3.268zm5.279-3.428h-.002l-.839-.839 4.699-4.125a.952.952 0 0 0 .119-.127c-.148 1.345-2.029 3.245-3.977 5.091zm3.657-6.46l-.003-.002a1.822 1.822 0 0 1 2.459-2.684l-1.61 1.613a.119.119 0 0 0 0 .169l1.247 1.247a1.817 1.817 0 0 1-2.093-.343zm2.578 0a1.714 1.714 0 0 1-.271.218h-.001l-1.207-1.207 1.533-1.533c.661.72.637 1.832-.054 2.522zM18.855 6.05a.143.143 0 0 0-.053.157.416.416 0 0 1-.053.45.14.14 0 0 0 .023.197.141.141 0 0 0 .084.03.14.14 0 0 0 .106-.05.691.691 0 0 0 .087-.751.138.138 0 0 0-.194-.033z"/></symbol>
+    <symbol id="i-linux" viewBox="0 0 24 24"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></symbol>
+    <symbol id="i-flyway" viewBox="0 0 24 24"><path d="m3.02 21.055 1.12-.23c1.054-.219 2.114-.415 3.161-.66a4.955 4.952 0 0 0 3.696-3.915 6.06 6.057 0 0 0 .085-1.153l.366-.09a4.936 4.933 0 0 0 3.75-3.717 3.8 3.798 0 0 0 .128-1.06c-.002-.096 0-.193 0-.305.094-.023.18-.047.267-.067a4.552 4.549 0 0 0 2.68-1.755 5.772 5.769 0 0 0 1.005-4.854c-.021-.088-.035-.179-.061-.264a.63.629 0 0 0-.728-.432l-3.184.652-3.485.716-4.002.822q-2.186.449-4.373.893a1.125 1.125 0 0 1-.422.06c-.007-.074-.017-.14-.017-.204-.001-1.12.002-2.243-.005-3.364a.324.324 0 0 1 .174-.307 8.493 8.488 0 0 1 1.9-.86A17.205 17.194 0 0 1 7.827.315C8.373.23 8.922.181 9.47.12a26.795 26.777 0 0 1 3.526-.102c.496.01.992.051 1.487.097.542.051 1.085.11 1.623.192a14.482 14.472 0 0 1 4.007 1.124c.262.123.509.28.764.422a.215.215 0 0 1 .122.223c-.004.054 0 .11 0 .163v19.519c0 .347.045.28-.262.472a8.437 8.432 0 0 1-1.961.857 16.78 16.769 0 0 1-2.851.63c-.6.08-1.2.146-1.804.207-.277.03-.556.035-.835.043-.564.015-1.128.041-1.691.03-.636-.014-1.272-.059-1.907-.099a20.054 20.041 0 0 1-2.519-.332 13.423 13.415 0 0 1-3.224-.976c-.273-.13-.53-.29-.797-.435a.246.246 0 0 1-.144-.248c.008-.23 0-.46.003-.69 0-.049.01-.096.016-.163zm9.985-10.652a1.248 1.248 0 0 1-.09.55 2.624 2.622 0 0 1-2.045 1.84c-1.3.28-2.607.537-3.912.805l-.57.114a1.147 1.146 0 1 0 .403 2.256c.595-.11 1.186-.242 1.779-.363.064-.014.128-.022.209-.035a2.584 2.582 0 0 1-.55 1.41A2.801 2.8 0 0 1 6.516 18c-1.103.223-2.206.45-3.308.676-.052.01-.106.013-.156.02-.048-.146-.061-10.38-.014-10.63l14.048-2.883a1.523 1.522 0 0 1-.016.18 3.438 3.436 0 0 1-.738 1.502 2.399 2.397 0 0 1-1.426.804c-1.11.216-2.218.45-3.326.677l-.96.196a1.168 1.168 0 0 0-.953 1.057 1.147 1.147 0 0 0 .875 1.186 1.747 1.746 0 0 0 .807-.054c.492-.1.983-.203 1.475-.304.053-.01.108-.014.18-.023z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M8 16 16 8m0 0H9.5M16 8v6.5"/></symbol>
+    <symbol id="i-api" viewBox="0 0 24 24"><path d="M8 4H7a2 2 0 0 0-2 2v3.5L3 12l2 2.5V18a2 2 0 0 0 2 2h1M16 4h1a2 2 0 0 1 2 2v3.5l2 2.5-2 2.5V18a2 2 0 0 1-2 2h-1"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><path d="M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3Zm0 0v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm0 9h14a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1ZM8 7.5h.01M8 16.5h.01"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 18a9 9 0 1 1 15 0M12 14l4-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 7v5l3.5 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Zm0 0v5h5M9 13h6M9 17h6"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#f5f6f8"/>
+          <path d="M12.5 10 7 16l5.5 6M19.5 10l5.5 6-5.5 6" fill="none" stroke="#0a0b0d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Babu Reddy
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#education">Education</a></li>
+          <li><a href="#resume">Resume</a></li>
+          <li><a class="nav-cta" href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- Hero -->
+    <section class="hero" aria-label="Introduction">
+      <div class="container hero-grid">
+        <div>
+          <div class="identity">
+            <img src="assets/img/babu-reddy-avatar.webp" width="144" height="144" alt="">
+            <p><strong>Babu Reddy N R</strong><span>Java Full Stack Developer</span></p>
+          </div>
+
+          <h1>Building Digital Experiences Through Code.</h1>
+
+          <p class="hero-intro">I’m Babu Reddy, a Java Full Stack Developer passionate about building scalable backend systems, enterprise applications and modern web experiences.</p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#experience">Explore My Work</a>
+            <a class="btn" href="Babu_Reddy_Resume.pdf" download><svg class="icon icon-line" aria-hidden="true"><use href="#i-download"/></svg>Download Resume</a>
+            <a class="btn btn-quiet" href="#contact">Contact Me</a>
+          </div>
+
+          <dl class="facts">
+            <div><dt>Location</dt><dd>Bengaluru, India</dd></div>
+            <div><dt>Experience</dt><dd>2+ Years</dd></div>
+            <div><dt>Currently at</dt><dd>BlueTree Consultancy Services</dd></div>
+          </dl>
+        </div>
+
+        <div class="editor">
+          <div class="stack-tabs" role="tablist" aria-label="One request, followed through the stack">
+            <button type="button" role="tab" id="tab-ui" aria-controls="panel-ui" aria-selected="false" tabindex="-1"><b>Interface</b><small>React</small></button>
+            <button type="button" role="tab" id="tab-api" aria-controls="panel-api" aria-selected="true"><b>Endpoint</b><small>Spring MVC</small></button>
+            <button type="button" role="tab" id="tab-service" aria-controls="panel-service" aria-selected="false" tabindex="-1"><b>Service</b><small>Spring Boot</small></button>
+            <button type="button" role="tab" id="tab-data" aria-controls="panel-data" aria-selected="false" tabindex="-1"><b>Database</b><small>MySQL</small></button>
+          </div>
+          <div class="editor-body">
+            <div class="code-panel" role="tabpanel" id="panel-ui" aria-labelledby="tab-ui">
+              <p class="file-name">AttendanceCard.tsx</p>
+              <pre tabindex="0"><code><span class="ln" style="--i:0"><span class="t-k">export</span> <span class="t-k">function</span> <span class="t-f">AttendanceCard</span>({ id, month }: <span class="t-t">Props</span>) {</span><span class="ln" style="--i:1">  <span class="t-k">const</span> { data } = <span class="t-f">useQuery</span>({</span><span class="ln" style="--i:2">    queryKey: [<span class="t-s">'attendance'</span>, id, month],</span><span class="ln" style="--i:3">    queryFn: () =&gt;</span><span class="ln" style="--i:4">      api.<span class="t-f">get</span>(<span class="t-s">`/attendance/${id}`</span>, { params: { month } })</span><span class="ln" style="--i:5">        .<span class="t-f">then</span>((res) =&gt; res.data),</span><span class="ln" style="--i:6">  });</span><span class="ln" style="--i:7"></span><span class="ln" style="--i:8">  <span class="t-k">if</span> (!data) <span class="t-k">return</span> &lt;<span class="t-t">Skeleton</span> height={<span class="t-n">96</span>} /&gt;;</span><span class="ln" style="--i:9"></span><span class="ln" style="--i:10">  <span class="t-k">return</span> (</span><span class="ln" style="--i:11">    &lt;<span class="t-t">Card</span>&gt;</span><span class="ln" style="--i:12">      &lt;<span class="t-t">Typography</span>&gt;{data.presentDays} days present&lt;/<span class="t-t">Typography</span>&gt;</span><span class="ln" style="--i:13">    &lt;/<span class="t-t">Card</span>&gt;</span><span class="ln" style="--i:14">  );</span><span class="ln" style="--i:15">}</span></code></pre>
+            </div>
+            <div class="code-panel is-active" role="tabpanel" id="panel-api" aria-labelledby="tab-api">
+              <p class="file-name">AttendanceController.java</p>
+              <pre tabindex="0"><code><span class="ln" style="--i:0"><span class="t-a">@RestController</span></span><span class="ln" style="--i:1"><span class="t-a">@RequestMapping</span>(<span class="t-s">"/api/attendance"</span>)</span><span class="ln" style="--i:2"><span class="t-a">@RequiredArgsConstructor</span></span><span class="ln" style="--i:3"><span class="t-k">public</span> <span class="t-k">class</span> <span class="t-t">AttendanceController</span> {</span><span class="ln" style="--i:4"></span><span class="ln" style="--i:5">  <span class="t-k">private</span> <span class="t-k">final</span> <span class="t-t">AttendanceService</span> service;</span><span class="ln" style="--i:6"></span><span class="ln" style="--i:7">  <span class="t-a">@GetMapping</span>(<span class="t-s">"/{employeeId}"</span>)</span><span class="ln" style="--i:8">  <span class="t-k">public</span> <span class="t-t">AttendanceSummary</span> <span class="t-f">summary</span>(</span><span class="ln" style="--i:9">      <span class="t-a">@PathVariable</span> <span class="t-t">Long</span> employeeId,</span><span class="ln" style="--i:10">      <span class="t-a">@RequestParam</span> <span class="t-t">YearMonth</span> month) {</span><span class="ln" style="--i:11"></span><span class="ln" style="--i:12">    <span class="t-k">return</span> service.<span class="t-f">summarise</span>(employeeId, month);</span><span class="ln" style="--i:13">  }</span><span class="ln" style="--i:14">}</span></code></pre>
+            </div>
+            <div class="code-panel" role="tabpanel" id="panel-service" aria-labelledby="tab-service">
+              <p class="file-name">AttendanceService.java</p>
+              <pre tabindex="0"><code><span class="ln" style="--i:0"><span class="t-a">@Service</span></span><span class="ln" style="--i:1"><span class="t-a">@RequiredArgsConstructor</span></span><span class="ln" style="--i:2"><span class="t-k">public</span> <span class="t-k">class</span> <span class="t-t">AttendanceService</span> {</span><span class="ln" style="--i:3"></span><span class="ln" style="--i:4">  <span class="t-k">private</span> <span class="t-k">final</span> <span class="t-t">AttendanceRepository</span> repository;</span><span class="ln" style="--i:5">  <span class="t-k">private</span> <span class="t-k">final</span> <span class="t-t">ShiftRules</span> rules;</span><span class="ln" style="--i:6"></span><span class="ln" style="--i:7">  <span class="t-a">@Transactional</span>(readOnly = <span class="t-k">true</span>)</span><span class="ln" style="--i:8">  <span class="t-k">public</span> <span class="t-t">AttendanceSummary</span> <span class="t-f">summarise</span>(</span><span class="ln" style="--i:9">      <span class="t-t">Long</span> employeeId, <span class="t-t">YearMonth</span> month) {</span><span class="ln" style="--i:10"></span><span class="ln" style="--i:11">    <span class="t-k">var</span> days = repository.<span class="t-f">findDays</span>(employeeId,</span><span class="ln" style="--i:12">        month.<span class="t-f">atDay</span>(<span class="t-n">1</span>), month.<span class="t-f">atEndOfMonth</span>());</span><span class="ln" style="--i:13">    <span class="t-k">return</span> rules.<span class="t-f">apply</span>(days);</span><span class="ln" style="--i:14">  }</span><span class="ln" style="--i:15">}</span></code></pre>
+            </div>
+            <div class="code-panel" role="tabpanel" id="panel-data" aria-labelledby="tab-data">
+              <p class="file-name">find-days.sql</p>
+              <pre tabindex="0"><code><span class="ln" style="--i:0"><span class="t-c">-- One row per working day: first punch in, last punch out</span></span><span class="ln" style="--i:1"><span class="t-k">SELECT</span>   work_date,</span><span class="ln" style="--i:2">         <span class="t-k">MIN</span>(punched_at) <span class="t-k">AS</span> first_in,</span><span class="ln" style="--i:3">         <span class="t-k">MAX</span>(punched_at) <span class="t-k">AS</span> last_out</span><span class="ln" style="--i:4"><span class="t-k">FROM</span>     punches</span><span class="ln" style="--i:5"><span class="t-k">WHERE</span>    employee_id = <span class="t-n">:employeeId</span></span><span class="ln" style="--i:6">  <span class="t-k">AND</span>    work_date <span class="t-k">BETWEEN</span> <span class="t-n">:from</span> <span class="t-k">AND</span> <span class="t-n">:to</span></span><span class="ln" style="--i:7"><span class="t-k">GROUP</span> <span class="t-k">BY</span> work_date</span><span class="ln" style="--i:8"><span class="t-k">ORDER</span> <span class="t-k">BY</span> work_date;</span><span class="ln" style="--i:9"></span><span class="ln" style="--i:10"><span class="t-c">-- Covers the filter, the grouping and both aggregates</span></span><span class="ln" style="--i:11"><span class="t-k">CREATE</span> <span class="t-k">INDEX</span> idx_punches_employee_day</span><span class="ln" style="--i:12">    <span class="t-k">ON</span> punches (employee_id, work_date, punched_at);</span></code></pre>
+            </div>
+          </div>
+          <p class="editor-note">Follow one request through the stack. Sample code, written for this page.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="section about" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <div class="about-grid">
+          <div data-reveal>
+            <h2 id="about-title">I build the systems behind the working day, and the screens people use to run them.</h2>
+            <div class="about-copy">
+              <p>At BlueTree Consultancy Services I work on BeeForce, an enterprise workforce management platform. I develop its Time and Attendance features, the REST APIs behind them and the React components on top.</p>
+              <p>Every tenant on the platform has its own attendance rules, so part of my work is making one codebase behave correctly for many different companies. When something breaks in production, I trace it to the root cause and fix it there.</p>
+              <p>I’m also studying for a Master of Computer Applications, due to finish in 2027.</p>
+            </div>
+          </div>
+          <figure class="portrait" data-reveal>
+            <img src="assets/img/babu-reddy.webp" width="800" height="800" alt="Portrait of Babu Reddy in a grey suit and blue tie, with city lights behind him at night" loading="lazy">
+          </figure>
+        </div>
+
+        <ul class="focus-list" data-reveal>
+          <li>
+            <h3>Enterprise applications</h3>
+            <p>Time and Attendance features for a multi-tenant SaaS platform, configured per tenant.</p>
+          </li>
+          <li>
+            <h3>Backend engineering</h3>
+            <p>Java and Spring Boot services with Spring Data JPA, plus scheduled background jobs in Quartz.</p>
+          </li>
+          <li>
+            <h3>REST API development</h3>
+            <p>Endpoints for employee management, attendance processing and workforce operations.</p>
+          </li>
+          <li>
+            <h3>Full-stack development</h3>
+            <p>React, TypeScript and Material UI components, integrated with the APIs they depend on.</p>
+          </li>
+          <li>
+            <h3>Database management</h3>
+            <p>SQL queries for MySQL, and investigation of slow ones when performance slips.</p>
+          </li>
+          <li>
+            <h3>Production debugging</h3>
+            <p>Troubleshooting live defects, root cause analysis, and fixes in both application and database.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section class="section" id="skills" aria-labelledby="skills-title">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 id="skills-title">Skills</h2>
+          <p>The languages, frameworks and tools I work with, from the database to the browser.</p>
+        </div>
+
+        <div>
+          <div class="skill-row" data-reveal>
+            <div><h3>Backend</h3><p>Services, persistence and APIs</p></div>
+            <ul class="badges">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-java"/></svg>Java 21</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-springboot"/></svg>Spring Boot</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-spring"/></svg>Spring MVC</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-spring"/></svg>Spring Data JPA</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-hibernate"/></svg>Hibernate</li>
+              <li><svg class="icon icon-line" aria-hidden="true"><use href="#i-api"/></svg>REST APIs</li>
             </ul>
-        </div>
-    </nav>
-    
-
-      <section id="home" class="home">
-        <div class="home-container">
-            <div class="home-content">
-                <h1 class="animate-name">
-                    <span>B</span>
-                    <span>a</span>
-                    <span>b</span>
-                    <span>u</span>
-                    <span>&nbsp;</span>
-                    <span>R</span>
-                    <span>e</span>
-                    <span>d</span>
-                    <span>d</span>
-                    <span>y</span>
-                    <span>&nbsp;</span>
-                    <span>N</span>
-                    <span>R</span>
-                </h1>
-                <p style="color: #f5f5f5;">Full Stack Developer</p>
-                <p style="color: #f5f5f5;">Passionate about creating efficient and scalable web applications</p>
-                <div class="btn-group">
-                    <a href="BabuReddyNR_CV_2024,.pdf" class="btn download" download>
-                        <i class="fas fa-download"></i> Download Resume
-                    </a>
-                    <a href="https://github.com/babureddynr" class="btn">
-                        <i class="fab fa-github"></i> GitHub
-                    </a>
-                    <a href="http://linkedin.com/in/babu-reddy-nr-40a0b02b9" class="btn">
-                        <i class="fab fa-linkedin"></i> LinkedIn
-                    </a>
-                
-               <a href="#contact" class="btn hire-me">
-                   <i class="fas fa-envelope"></i> Hire Me
-               </a>
-                </div>
-            </div>
-            <img src="up-profilr.PNG" alt="Babu Reddy NR" class="profile-img" loading="lazy">
-        </div>
-    </section>
-
-    <section id="about" class="about">
-        <div class="section-container">
-            <h2 class="section-title">About Me</h2>
-            <p>A motivated Computer Applications graduate with expertise in full-stack development. Passionate about creating efficient and user-friendly web applications.</p>
-            <div style="margin-top: 2rem;">
-                <p><strong>Date of Birth:</strong> 03-05-2002</p>
-                <p><strong>Email:</strong> babunrnr5@gmail.com</p>
-                <p><strong>Location:</strong>  Naravamakalahalli Village, Srinivaspur, Kolar 563135</p>
-            </div>
-        </div>
-    </section>
-    <section id="skills">
-        <div class="section-container">
-            <h2 class="section-title">Technical Skills</h2>
-            <div class="skills-grid">
-                <div class="skill-card" data-skill="html5">
-                    <div class="skill-icon">
-                        <i class="fab fa-html5"></i>
-                    </div>
-                    <h3 class="skill-title">HTML5</h3>
-                    <p class="skill-description">Semantic markup and modern web standards</p>
-                </div>
-                
-                <div class="skill-card" data-skill="css3">
-                    <div class="skill-icon">
-                        <i class="fab fa-css3-alt"></i>
-                    </div>
-                    <h3 class="skill-title">CSS3</h3>
-                    <p class="skill-description">Responsive design and animations</p>
-                </div>
-                
-                <div class="skill-card" data-skill="javascript">
-                    <div class="skill-icon">
-                        <i class="fab fa-js"></i>
-                    </div>
-                    <h3 class="skill-title">JavaScript</h3>
-                    <p class="skill-description">Dynamic and interactive web applications</p>
-                </div>
-                
-                <div class="skill-card" data-skill="jdbc">
-                    <div class="skill-icon">
-                        <i class="fas fa-plug"></i>
-                    </div>
-                    <h3 class="skill-title">JDBC</h3>
-                    <p class="skill-description">Java database connectivity</p>
-                </div>
-                
-                <div class="skill-card" data-skill="hibernate">
-                    <div class="skill-icon">
-                        <i class="fas fa-code-branch"></i>
-                    </div>
-                    <h3 class="skill-title">Hibernate</h3>
-                    <p class="skill-description">ORM framework for Java applications</p>
-                </div>
-                
-                <div class="skill-card" data-skill="servlets">
-                    <div class="skill-icon">
-                        <i class="fas fa-server"></i>
-                    </div>
-                    <h3 class="skill-title">Servlets</h3>
-                    <p class="skill-description">Java web components for dynamic content</p>
-                </div>
-                
-                <div class="skill-card" data-skill="spring">
-                    <div class="skill-icon">
-                        <i class="fas fa-leaf"></i>
-                    </div>
-                    <h3 class="skill-title">Spring Boot</h3>
-                    <p class="skill-description">Java-based framework for web applications</p>
-                </div>
-                
-                <div class="skill-card" data-skill="mysql">
-                    <div class="skill-icon">
-                        <i class="fas fa-database"></i>
-                    </div>
-                    <h3 class="skill-title">MySQL</h3>
-                    <p class="skill-description">Database design and management</p>
-                </div>
-            </div>
-        </div>
-    </section>
-    
-    <section id="experience">
-        <div class="section-container">
-            <h2 class="section-title">Experience</h2>
-            <div class="timeline">
-                <div class="timeline-item">
-                    <h3>Trainee Developer     (Present)</h3>
-                    <p>Bluetree Consultancy Services Private Limited</p>
-                    <p>Experience: <span id="experience-duration"></span></p>
-                </div>
-            </div>
-        </div>
-    </section>
-    
-    
-    <section id="education">
-        <div class="section-container">
-            <h2 class="section-title">Education</h2>
-            <div class="timeline">
-                <div class="timeline-item">
-                    <h3>Bachelor of Computer Applications</h3>
-                    <p>Sri Gokul College, Kolar</p>
-                    <p>Percentage: 83.78%</p>
-                </div>
-                <div class="timeline-item">
-                    <h3>PUC-EBACS</h3>
-                    <p>Vision India PU College</p>
-                    <p>Percentage: 88.16%</p>
-                </div>
-                <div class="timeline-item">
-                    <h3>High School</h3>
-                    <p>GHS High School</p>
-                    <p>Percentage: 88.32%</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-   
-        
-        <section id="projects">
-            <h2 class="section-title">Projects</h2>
-            <div class="projects-grid">
-
-                
- <!-- Project 7 -->
- <div class="project-card">
-    <img src="netflix-clone-homepage.png" alt="Netflix-clone-page" class="project-image">
-    <div class="project-content">
-        <h3 class="project-title">Netflix clone webpage</h3>
-        <p class="project-description">🎬 Netflix Clone - Single Page 🍿 This is a single-page Netflix homepage clone, created using HTML and CSS only.</p>
-        <div class="project-tech">
-            <span>HTML</span>
-            <span>CSS</span>
-            <span>javascript</span>
-       
-        </div>
-        <div class="project-links">
-            <a href="https://babureddynr.github.io/spring-html-pages/netflix.html" class="project-btn btn-view">View Project</a>
-            <a href="https://github.com/babureddynr/NETFLIX-CLONE" class="project-btn btn-github">GitHub</a>
-        </div>
-    </div>
-</div>
-
- <!-- Project 8 -->
- <div class="project-card">
-    <img src="Bmw-cole.png" alt="Netflix-clone-page" class="project-image">
-    <div class="project-content">
-        <h3 class="project-title">BMW clone webpage</h3>
-        <p class="project-description">🚗 BMW Clone 🌐 This is a simple clone of the BMW website, designed to mimic the style and functionality of the official BMW page using HTML and CSS.</p>
-        <div class="project-tech">
-            <span>HTML</span>
-            <span>CSS</span>
-            <span>javascript</span>
-        </div>
-        <div class="project-links">
-            <a href="https://babureddynr.github.io/spring-html-pages/bmw%20website.html" class="project-btn btn-view">View Project</a>
-            <a href="https://github.com/babureddynr/BMW_Clone" class="project-btn btn-github">GitHub</a>
-        </div>
-    </div>
-</div>
-
-                  <!-- Project 0 -->
-
-                  <div class="project-card">
-                    <img src="employye-mgt-system-thymleaf.png" alt="Cool pizza clone" class="project-image">
-                    <div class="project-content">
-                        <h3 class="project-title">Employee Management System/ Thymleaf</h3>
-                        <p class="project-description">A Employee Management System 📚 is a software platform that streamlines and automates employee information 📝,</p>
-                        <div class="project-tech">
-                            <span>HTML</span>
-                            <span>CSS</span>
-                            <span>JavaScript</span>
-                            <span>Thymleaf</span>
-                            <span>Java</span>
-                            <span>SpringBoot</span>
-                            <span>MySQL</span>
-                       
-                        </div>
-                        <div class="project-links">
-                            <a href="https://babureddynr.github.io/spring-html-pages/empthymleaf.html" class="project-btn btn-view">View Project</a>
-                            <a href="https://github.com/babureddynr/Student-Management-System---Spring-Boot-CRUD?tab=readme-ov-file" class="project-btn btn-github">GitHub</a>
-                        </div>
-                    </div>
-                </div>
-                <!-- Project 1 -->
-
-                <div class="project-card">
-                    <img src="clg-mgt-system.png" alt="Cool pizza clone" class="project-image">
-                    <div class="project-content">
-                        <h3 class="project-title">College Management System</h3>
-                        <p class="project-description">A College Management System 📚 is a software platform that streamlines and automates academic and administrative tasks 🎓, such as managing student information, course registration 📝,</p>
-                        <div class="project-tech">
-                            <span>HTML</span>
-                            <span>CSS</span>
-                            <span>JavaScript</span>
-                            <span>Java</span>
-                            <span>SpringBoot</span>
-                            <span>MySQL</span>
-                       
-                        </div>
-                        <div class="project-links">
-                            <a href="https://babureddynr.github.io/spring-html-pages/" class="project-btn btn-view">View Project</a>
-                            <a href="https://github.com/babureddynr/College-Management-System?tab=readme-ov-file" class="project-btn btn-github">GitHub</a>
-                        </div>
-                    </div>
-                </div>
-
-
-                <!-- Project 02 -->
-
-                <div class="project-card">
-                    <img src="emp-spring-mgt.png" alt="Cool pizza clone" class="project-image">
-                    <div class="project-content">
-                        <h3 class="project-title">Employee Management System</h3>
-                        <p class="project-description">A complete Employee Management System built with Spring Boot, including CRUD operations, REST APIs, and a frontend interface using Bootstrap and JavaScript".</p>
-                        <div class="project-tech">
-                            <span>HTML</span>
-                            <span>CSS</span>
-                            <span>JavaScript</span>
-                            <span>Java</span>
-                            <span>SpringBoot</span>
-                            <span>MySQL</span>
-                       
-                        </div>
-                        <div class="project-links">
-                            <a href="https://babureddynr.github.io/spring-html-pages/employee.html" class="project-btn btn-view">View Project</a>
-                            <a href="https://github.com/babureddynr/employee-management-system-springboot?tab=readme-ov-file" class="project-btn btn-github">GitHub</a>
-                        </div>
-                    </div>
-                </div>
-
- <!-- Project 3 -->
- <div class="project-card">
-    <img src="Screenshot 2024-10-11 174716.png" alt="To-Do List Application" class="project-image">
-    <div class="project-content">
-        <h3 class="project-title">To-Do List Application</h3>
-        <p class="project-description">This is a simple To-Do Management System built using Spring Boot for the back-end, and basic HTML, CSS, and JavaScript for the front-end. The application allows users to create
-            To-do List.
-        </p>
-        <div class="project-tech">
-            <span>Html</span>
-            <span>Css</span>
-            <span>JavaScript</span>
-            <span>Java</span>
-            <span>SpringBoot</span>
-            <span>MySQL</span>
-        </div>
-        <div class="project-links">
-            <a href="https://babureddynr.github.io/spring-html-pages/todo.html" class="project-btn btn-view">View Project</a>
-            <a href="https://github.com/babureddynr/To-Do-Management-System-Spring-Boot-HTML-CSS-" class="project-btn btn-github">GitHub</a>
-        </div>
-    </div>
-</div>
-
-<!-- Project 4 -->
-<div class="project-card">
-    <img src="Screenshot 2024-10-11 175451.png" alt="Men Salon Management System" class="project-image">
-    <div class="project-content">
-        <h3 class="project-title">Student Management System</h3>
-        <p class="project-description">This project demonstrates a simple CRUD application for managing students using Java, Spring Boot, and MySQL.</p>
-        <div class="project-tech">
-            <span>HTML</span>
-            <span>CSS</span>
-            <span>JavaScript</span>
-            <span>SpringBoot</span>
-            <span>MySQL</span>
-        </div>
-        <div class="project-links">
-            <a href="https://babureddynr.github.io/spring-html-pages/studentmgtnikitash.html" class="project-btn btn-view">View Project</a>
-            <a href="https://github.com/babureddynr/Student-Management-System---Spring-Boot-CRUD" class="project-btn btn-github">GitHub</a>
-        </div>
-    </div>
-</div>
-
- <!-- Project 5 -->
-
-                <div class="project-card">
-
-                    <img src="men-salon-home-page.png" class="project-image">
-                    <div class="project-content">
-                        <h3 class="project-title">Men Salon Management System</h3>
-                        <p class="project-description">A comprehensive system for managing salon operations, appointments, and customer data.</p>
-                        <div class="project-tech">
-                            <span>HTML</span>
-                            <span>CSS</span>
-                            <span>JavaScript</span>
-                            <span>Php</span>
-                            <span>MySQL</span>
-                        </div>
-                        <div class="project-links">
-                            <a href="MEN-SALON-MANAGENT-SYSTEM-REPORT.pdf" class="project-btn btn-view">View Project</a>
-                            <!-- <a href="#" class="project-btn btn-github">GitHub</a> -->
-                        </div>
-                    </div>
-                </div>
-        
- <!-- Project 6 -->
- <div class="project-card">
-    <img src="pizza-clone-home-page.png" alt="Cool pizza clone" class="project-image">
-    <div class="project-content">
-        <h3 class="project-title">Student Management System</h3>
-        <p class="project-description">🍕 Cool Pizza Website Clone 🌐 This is a simple clone of a Cool Pizza website.</p>
-        <div class="project-tech">
-            <span>HTML</span>
-            <span>CSS</span>
-            <span>JavaScript</span>
-       
-        </div>
-        <div class="project-links">
-            <a href="https://babureddynr.github.io/spring-html-pages/pizza1.html" class="project-btn btn-view">View Project</a>
-            <a href="https://github.com/babureddynr/Cool-Pizza-Website-Clone---HTML-CSS" class="project-btn btn-github">GitHub</a>
-        </div>
-    </div>
-</div>
-            </div>
-        </section>
-        <section id="contact">
-            <h2 class="section-title">Contact Me</h2>
-            <form id="my-form" class="contact-form" action="https://formspree.io/f/mrbppnly" method="POST">
-                <label for="name">Name:</label>
-                <input type="text" id="name" name="name" placeholder="Enter your name" required>
-                
-                <label for="email">Email:</label>
-                <input type="email" id="email" name="email" placeholder="Enter your email" required>
-                
-                <label for="message">Message:</label>
-                <textarea id="message" name="message" placeholder="Enter your message" rows="5" required></textarea>
-                
-                <label for="feedback">How did you find us?</label>  
-                <select id="feedback" name="feedback" required>
-                    <option value="" disabled selected>Select an option</option>
-                    <option value="linkedin">LinkedIn</option>
-                    <option value="naukri">Naukri</option>
-                    <option value="friend">Friend/Colleague</option>
-                    <option value="other">Other</option>
-                </select>
-                
-                <!-- CAPTCHA Section -->
-                <div class="captcha-container">
-                    <label for="captcha-input">Please verify you're human:</label>
-                    <div class="captcha-box">
-                        <div id="captcha" class="captcha-text"></div>
-                        <button type="button" id="refresh-captcha" class="refresh-captcha" aria-label="Refresh CAPTCHA">
-                            <i class="fas fa-sync-alt"></i>
-                        </button>
-                    </div>
-                    <input type="text" id="captcha-input" name="captcha" placeholder="Enter the code above" required>
-                </div>
-                
-                <button type="submit" id="submit-btn" class="btn">
-                    <span id="spinner" class="spinner hidden"></span>
-                    <span id="button-text">Submit</span>
-                </button>
-            </form>
-            <div id="my-form-status"></div> <!-- Status message container -->
-        </section>
-    
-        <footer>
-            <p>&copy; 2024 Babu Reddy NR. All rights reserved.</p>
-        </footer>
-        
-        <button class="theme-toggle" aria-label="Toggle dark/light mode">
-            <i class="fas fa-moon"></i>
-        </button>
-              <!-- Hire Me Popup Modal -->
-    <div id="hire-popup" class="popup hidden">
-        <div class="popup-content">
-            <h2>Let's Collaborate!</h2>
-            <p>Are you in search of a passionate Full Stack Developer to bring your ideas to life? I specialize in:</p>
-            <ul style="text-align: left; margin: 1rem 0; padding-left: 1.5rem;">
-                <li>HTML, CSS, JavaScript</li>
-                <li>Java, Spring Boot</li>
-                <li>MySQL and more!</li>
+          </div>
+          <div class="skill-row" data-reveal>
+            <div><h3>Frontend</h3><p>Interfaces and data fetching</p></div>
+            <ul class="badges">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-react"/></svg>React 18</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-typescript"/></svg>TypeScript</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-javascript"/></svg>JavaScript</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-html"/></svg>HTML5</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-css"/></svg>CSS3</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-mui"/></svg>Material UI</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-reactquery"/></svg>React Query</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-axios"/></svg>Axios</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-vite"/></svg>Vite</li>
             </ul>
-            <div class="popup-buttons" style="display: flex; justify-content: center; gap: 1rem; margin-top: 1rem;">
-                <button id="hire-me-btn" class="btn btn-primary" style="padding: 0.8rem 1.5rem;">Let's Get Started</button>
-                <button id="close-popup-btn" class="btn btn-secondary" style="padding: 0.8rem 1.5rem;">Not Now</button>
-            </div>
+          </div>
+          <div class="skill-row" data-reveal>
+            <div><h3>Database</h3><p>Queries and performance</p></div>
+            <ul class="badges">
+              <li><svg class="icon icon-line" aria-hidden="true"><use href="#i-database"/></svg>MySQL</li>
+              <li><svg class="icon icon-line" aria-hidden="true"><use href="#i-gauge"/></svg>SQL query optimization</li>
+            </ul>
+          </div>
+          <div class="skill-row" data-reveal>
+            <div><h3>Tools</h3><p>Build, test, deploy and schedule</p></div>
+            <ul class="badges">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>Git</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-maven"/></svg>Maven</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-postman"/></svg>Postman</li>
+              <li><svg class="icon icon-line" aria-hidden="true"><use href="#i-server"/></svg>Apache Tomcat</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-linux"/></svg>Linux</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-flyway"/></svg>Flyway</li>
+              <li><svg class="icon icon-line" aria-hidden="true"><use href="#i-clock"/></svg>Quartz Scheduler</li>
+            </ul>
+          </div>
+          <div class="skill-row" data-reveal>
+            <div><h3>Domain</h3><p>Where I’ve applied them</p></div>
+            <ul class="badges">
+              <li>Multi-tenant SaaS</li>
+              <li>Workforce management</li>
+              <li>Time and attendance</li>
+            </ul>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <section class="section" id="experience" aria-labelledby="experience-title">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 id="experience-title">Experience</h2>
+        </div>
+
+        <article class="job">
+          <div class="job-head" data-reveal>
+            <h3>BlueTree Consultancy Services Pvt. Ltd.</h3>
+            <p class="job-role">Junior Developer</p>
+            <p class="job-dates"><time datetime="2024-11">November 2024</time> – Present (<span id="tenure">2+ years</span>)</p>
+            <p class="job-product"><strong>BeeForce</strong>Enterprise workforce management platform</p>
+          </div>
+
+          <ol class="timeline">
+            <li data-reveal>
+              <h4>Spring Boot applications</h4>
+              <p>Develop and maintain Time and Attendance features using Java, Spring Boot, Spring Data JPA and MySQL.</p>
+            </li>
+            <li data-reveal>
+              <h4>REST API design and integration</h4>
+              <p>Design and integrate REST APIs for employee management, attendance processing and workforce operations.</p>
+            </li>
+            <li data-reveal>
+              <h4>React frontend</h4>
+              <p>Develop React, TypeScript and Material UI components and integrate them with backend APIs.</p>
+            </li>
+            <li data-reveal>
+              <h4>Multi-tenant attendance rules</h4>
+              <p>Work with tenant-specific attendance rules and configurations in a multi-tenant SaaS architecture.</p>
+            </li>
+            <li data-reveal>
+              <h4>Scheduled jobs</h4>
+              <p>Develop scheduled background jobs using Quartz Scheduler.</p>
+            </li>
+            <li data-reveal>
+              <h4>MySQL operations</h4>
+              <p>Write SQL queries and investigate MySQL database performance issues.</p>
+            </li>
+            <li data-reveal>
+              <h4>Production issues and RCA</h4>
+              <p>Troubleshoot production defects, perform root cause analysis, and resolve application and database issues.</p>
+            </li>
+            <li data-reveal>
+              <h4>Deployments and integrations</h4>
+              <p>Support UAT testing, deployments, enterprise integrations and production maintenance using Linux and Apache Tomcat.</p>
+            </li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section class="section" id="education" aria-labelledby="education-title">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 id="education-title">Education</h2>
+        </div>
+
+        <div>
+          <div class="edu-row" data-reveal>
+            <p class="edu-when">2025 – 2027</p>
+            <div><h3>Master of Computer Applications (MCA)</h3><p>Currently pursuing, 3rd semester</p></div>
+          </div>
+          <div class="edu-row" data-reveal>
+            <p class="edu-when">2020 – 2023</p>
+            <div><h3>Bachelor of Computer Applications (BCA)</h3><p>Sri Gokul College, Kolar</p></div>
+            <p class="edu-result">83.78%</p>
+          </div>
+          <div class="edu-row" data-reveal>
+            <p class="edu-when">2024</p>
+            <div><h3>Java Full-Stack Development Certification</h3><p>JSpiders</p></div>
+          </div>
+          <div class="edu-row is-minor" data-reveal>
+            <p class="edu-when">Pre-university</p>
+            <div><h3>PUC, EBACS</h3><p>Vision India PU College</p></div>
+            <p class="edu-result">88.16%</p>
+          </div>
+          <div class="edu-row is-minor" data-reveal>
+            <p class="edu-when">Secondary school</p>
+            <div><h3>High School</h3><p>GHS High School</p></div>
+            <p class="edu-result">88.32%</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resume -->
+    <section class="section resume" id="resume" aria-labelledby="resume-title">
+      <div class="container">
+        <div class="resume-panel" data-reveal>
+          <div class="resume-copy">
+            <h2 id="resume-title">Resume</h2>
+            <p>Skills, experience and education on a single page. The resume lists <a href="mailto:babureddynr1@gmail.com">babureddynr1@gmail.com</a>.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="Babu_Reddy_Resume.pdf" download><svg class="icon icon-line" aria-hidden="true"><use href="#i-download"/></svg>Download Resume</a>
+              <a class="btn" href="Babu_Reddy_Resume.pdf" target="_blank" rel="noopener">View in browser</a>
+            </div>
+          </div>
+          <a class="resume-sheet" href="Babu_Reddy_Resume.pdf" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <img src="assets/img/resume-preview.webp" width="952" height="1347" alt="" loading="lazy">
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <div class="container contact-grid">
+        <div data-reveal>
+          <h2 id="contact-title">Let’s talk.</h2>
+          <p class="contact-lead">Hiring for a Java or full-stack role, or have a project to discuss? Send me a message or write to me directly.</p>
+
+          <dl class="contact-list">
+            <div>
+              <dt>Email</dt>
+              <dd><a href="mailto:babureddynr1@gmail.com">babureddynr1@gmail.com</a></dd>
+              <dd><button class="copy-btn" type="button" data-copy="babureddynr1@gmail.com" aria-label="Copy email address" hidden>Copy</button><span class="visually-hidden copy-status" role="status"></span></dd>
+            </div>
+            <div>
+              <dt>GitHub</dt>
+              <dd><a href="https://github.com/babureddynr" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>babureddynr</a></dd>
+            </div>
+            <div>
+              <dt>LinkedIn</dt>
+              <dd><a href="https://www.linkedin.com/in/babureddynr" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg>babureddynr</a></dd>
+            </div>
+            <div>
+              <dt>Location</dt>
+              <dd>Bengaluru, India</dd>
+            </div>
+          </dl>
+        </div>
+
+        <form class="contact-form" action="https://formspree.io/f/mrbppnly" method="POST" data-reveal>
+          <p class="form-note">Messages from this form go to <a href="mailto:babureddynr1@gmail.com">babureddynr1@gmail.com</a>.</p>
+          <input type="hidden" name="_subject" value="Portfolio message for Babu Reddy">
+          <input type="hidden" name="recipient" value="babureddynr1@gmail.com">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+            <p class="field-error" id="name-error"></p>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+            <p class="field-error" id="email-error"></p>
+          </div>
+          <div class="field">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="5" required aria-describedby="message-error"></textarea>
+            <p class="field-error" id="message-error"></p>
+          </div>
+          <div class="field">
+            <label for="feedback">How did you find me? <span>(optional)</span></label>
+            <select id="feedback" name="feedback">
+              <option value="">Select an option</option>
+              <option value="linkedin">LinkedIn</option>
+              <option value="naukri">Naukri</option>
+              <option value="friend">Friend or colleague</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <!-- Spam trap: Formspree discards submissions where this field is filled in. -->
+          <div class="honeypot" aria-hidden="true">
+            <label for="gotcha">Leave this field empty</label>
+            <input id="gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <button class="btn btn-primary" type="submit">Send message</button>
+          <p class="form-status" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year">2026</span> Babu Reddy N R</p>
+      <div class="footer-links">
+        <a class="text-link" href="mailto:babureddynr1@gmail.com">Email</a>
+        <a class="text-link" href="https://github.com/babureddynr" target="_blank" rel="noopener">GitHub</a>
+        <a class="text-link" href="https://www.linkedin.com/in/babureddynr" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="text-link" href="Babu_Reddy_Resume.pdf" download>Resume</a>
+      </div>
     </div>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Redirect to home (top of the page) on reload if there's a hash in the URL
-            if (window.location.hash) {
-                window.history.replaceState(null, null, window.location.pathname);
-            }
-    
-            // Smooth scrolling for anchor links
-            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-                anchor.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    
-                    // Smoothly scroll to the target section
-                    document.querySelector(this.getAttribute('href')).scrollIntoView({
-                        behavior: 'smooth'
-                    });
-    
-                    // Remove the hash from the URL after scrolling
-                    history.pushState(null, null, ' ');
-                });
-            });
+    <a class="to-top" href="#top" aria-label="Back to top"><svg class="icon icon-line" aria-hidden="true"><use href="#i-up"/></svg></a>
+  </footer>
 
-            // Mobile menu toggle
-            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-            const navLinks = document.querySelector('.nav-links');
-            
-            if (mobileMenuBtn) {
-                mobileMenuBtn.addEventListener('click', function() {
-                    navLinks.classList.toggle('active');
-                });
-            }
-            
-            // Close menu when clicking a link
-            document.querySelectorAll('.nav-links a').forEach(link => {
-                link.addEventListener('click', function() {
-                    navLinks.classList.remove('active');
-                });
-            });
-            
-            // Dark mode toggle functionality
-            const themeToggle = document.querySelector('.theme-toggle');
-            const themeIcon = themeToggle.querySelector('i');
-            
-            // Load saved theme preference
-            const savedTheme = localStorage.getItem('theme');
-            if (savedTheme) {
-                document.body.classList.toggle('light-mode', savedTheme === 'light');
-                if (savedTheme === 'light') {
-                    themeIcon.classList.remove('fa-moon');
-                    themeIcon.classList.add('fa-sun');
-                }
-            } else {
-                // Set default theme to light mode
-                document.body.classList.add('light-mode');
-            }
-            
-            themeToggle.addEventListener('click', () => {
-                const isLightMode = document.body.classList.toggle('light-mode');
-                localStorage.setItem('theme', isLightMode ? 'light' : 'dark');
-                
-                if (isLightMode) {
-                    themeIcon.classList.remove('fa-moon');
-                    themeIcon.classList.add('fa-sun');
-                } else {
-                    themeIcon.classList.remove('fa-sun');
-                    themeIcon.classList.add('fa-moon');
-                }
-            });
-            
-            // Intersection Observer for fade-in animations
-            const observerOptions = {
-                root: null,
-                rootMargin: '0px',
-                threshold: 0.1
-            };
-            
-            const observer = new IntersectionObserver((entries, observer) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('visible');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, observerOptions);
-            
-            // Add fade-in class and observe all sections
-            document.querySelectorAll('section').forEach(section => {
-                section.classList.add('fade-in');
-                observer.observe(section);
-            });
-            
-            // Calculate experience duration
-            function calculateExperience(joinDate) {
-                const startDate = new Date(joinDate); // Joining date
-                const currentDate = new Date(); // Current date
-                const diffInMs = currentDate - startDate;
-                
-                // Calculate years, months, and days
-                const years = Math.floor(diffInMs / (1000 * 60 * 60 * 24 * 365.25));
-                const months = Math.floor((diffInMs % (1000 * 60 * 60 * 24 * 365.25)) / (1000 * 60 * 60 * 24 * 30.4375));
-                const days = Math.floor((diffInMs % (1000 * 60 * 60 * 24 * 30.4375)) / (1000 * 60 * 60 * 24));
-                
-                // Return formatted experience
-                return `${years} years, ${months} months, and ${days} days`;
-            }
-            
-            // Set the experience duration
-            const experienceDuration = document.getElementById('experience-duration');
-            if (experienceDuration) {
-                experienceDuration.textContent = calculateExperience('2024-11-06'); // Joining date (YYYY-MM-DD)
-            }
-            
-            // Wave effect on mouse move
-            const waveContainer = document.querySelector('.wave-effect');
-            if (waveContainer) {
-                document.addEventListener('mousemove', function(e) {
-                    const wave = document.createElement('div');
-                    wave.className = 'wave';
-                    wave.style.left = `${e.clientX}px`;
-                    wave.style.top = `${e.clientY}px`;
-                    
-                    waveContainer.appendChild(wave);
-                    
-                    // Remove the wave after the animation ends
-                    wave.addEventListener('animationend', () => {
-                        wave.remove();
-                    });
-                });
-            }
-            
-            // Form submission handling - FIXED
-            // CAPTCHA generation and validation
-            const captchaEl = document.getElementById('captcha');
-            const refreshBtn = document.getElementById('refresh-captcha');
-            const captchaInput = document.getElementById('captcha-input');
-            let captchaText = '';
-            
-            // Generate random CAPTCHA
-            function generateCaptcha() {
-                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-                captchaText = '';
-                captchaEl.innerHTML = '';
-                
-                for (let i = 0; i < 6; i++) {
-                    const randomChar = chars.charAt(Math.floor(Math.random() * chars.length));
-                    captchaText += randomChar;
-                    
-                    // Create span for each character with random transformation
-                    const span = document.createElement('span');
-                    span.textContent = randomChar;
-                    
-                    // Add some random skew and vertical position for each character
-                    const skew = Math.floor(Math.random() * 21) - 10; // -10 to 10 degrees
-                    const trans = Math.floor(Math.random() * 11) - 5; // -5 to 5 pixels
-                    
-                    span.style.setProperty('--skew', `${skew}deg`);
-                    span.style.setProperty('--trans', `${trans}px`);
-                    
-                    captchaEl.appendChild(span);
-                }
-            }
-            
-            // Initialize CAPTCHA
-            if (captchaEl && refreshBtn) {
-                generateCaptcha();
-                
-                // Refresh CAPTCHA when button is clicked
-                refreshBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    generateCaptcha();
-                });
-            }
-            
-            // Form submission handling with CAPTCHA validation
-            const form = document.getElementById("my-form");
-            const status = document.getElementById("my-form-status");
-            const submitBtn = document.getElementById("submit-btn");
-            const spinner = document.getElementById("spinner");
-            const buttonText = document.getElementById("button-text");
-            
-            if (form) {
-                form.addEventListener("submit", async function(event) {
-                    event.preventDefault();
-                    
-                    // Validate CAPTCHA
-                    if (captchaInput && captchaInput.value.trim() !== captchaText) {
-                        status.textContent = "Incorrect CAPTCHA code. Please try again.";
-                        status.className = "error-message visible";
-                        generateCaptcha(); // Reset CAPTCHA after failed attempt
-                        captchaInput.value = "";
-                        captchaInput.focus();
-                        return;
-                    }
-                    
-                    // Show loading spinner
-                    spinner.classList.remove("hidden");
-                    buttonText.textContent = "Sending...";
-                    submitBtn.disabled = true;
-                    status.className = "";
-                    status.textContent = "";
-                    
-                    try {
-                        const formData = new FormData(form);
-                        // Remove the CAPTCHA value before sending to Formspree
-                        formData.delete('captcha');
-                        
-                        const response = await fetch(form.action, {
-                            method: form.method,
-                            body: formData,
-                            headers: {
-                                'Accept': 'application/json'
-                            }
-                        });
-                        
-                        if (response.ok) {
-                            // Success with animated checkmark
-                            status.innerHTML = `
-                                <div class="checkmark-circle">
-                                    <div class="background"></div>
-                                    <div class="checkmark draw"></div>
-                                </div>
-                                <div>
-                                    <strong>Thank you for your message!</strong>
-                                    <p>Your submission has been received successfully. I will get back to you soon.</p>
-                                </div>
-                            `;
-                            status.className = "success-message visible animate-message";
-                            form.reset();
-                            generateCaptcha(); // Reset CAPTCHA after successful submission
-                        } else {
-                            // Server error
-                            const data = await response.json();
-                            let errorMessage = "Oops! There was a problem submitting your form.";
-                            
-                            if (data && data.errors) {
-                                errorMessage = data.errors.map(error => error.message).join(", ");
-                            }
-                            
-                            status.textContent = errorMessage;
-                            status.className = "error-message visible animate-message";
-                        }
-                    } catch (error) {
-                        // Network error
-                        status.textContent = "Oops! There was a problem submitting your form. Please try again later.";
-                        status.className = "error-message visible animate-message";
-                        console.error("Form submission error:", error);
-                    } finally {
-                        // Hide loading spinner
-                        spinner.classList.add("hidden");
-                        buttonText.textContent = "Submit";
-                        submitBtn.disabled = false;
-                        
-                        // Scroll to status message
-                        status.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                    }
-                });
-            }
-        });
-
-
-            document.addEventListener('DOMContentLoaded', function () {
-            const popup = document.getElementById('hire-popup');
-            const hireMeBtn = document.getElementById('hire-me-btn');
-            const closePopupBtn = document.getElementById('close-popup-btn');
-        
-            // Function to show the popup
-            function showPopup() {
-                popup.classList.remove('hidden');
-            }
-        
-            // Function to hide the popup
-            function hidePopup() {
-                popup.classList.add('hidden');
-            }
-        
-            // Show the popup every 1 minute (60000ms)
-            setInterval(showPopup, 60000);
-        
-            // Redirect to the contact form when "Hire Me" is clicked
-            hireMeBtn.addEventListener('click', function () {
-                hidePopup();
-                document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
-            });
-        
-            // Close the popup when "Close" is clicked
-            closePopupBtn.addEventListener('click', hidePopup);
-        });
-    </script>
 </body>
 </html>
